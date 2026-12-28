@@ -213,6 +213,50 @@ h2{font-size:21px;letter-spacing:-.035em}.options{display:grid;gap:7px}
 .phone .leveller .scope .title small{font-size:12px}
 .levelbox .flex .action{flex:1;min-width:0;padding-inline:4px}
 .phone .levelbox .flex .action{font-size:13px}
+.vhome,.vreport{display:grid;gap:14px;grid-template-columns:1fr 1.1fr;height:100%;min-height:0}
+.vpanel{display:flex;flex-direction:column;justify-content:space-between;gap:14px}
+.vpanel p,.vpanel li{color:#bdd0df;font-size:15px;line-height:1.45}
+.vpanel ol{padding:0 0 0 20px;margin:0;display:grid;gap:12px}
+.vpanel li::marker{color:var(--a);font-weight:600}
+.vpanel strong{color:white}
+.vpanel .land{position:relative;width:100%;height:auto;border-radius:14px;z-index:0;max-height:164px}
+.vhead{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--a)}
+.vpanel .action{min-height:43px;width:100%}
+.vpanel .notice{font-size:13px;color:var(--muted)}
+.vpanel .notice.bad{color:var(--bad)}
+.vpanel .val{font-size:34px}
+.vpanel .val em{color:var(--sun)}
+.vlist{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.vrow{display:grid;grid-template-columns:1.3fr 1fr 1fr 1fr;align-items:center;text-align:right;gap:7px;font-size:15px;padding:14px 0;border-bottom:1px solid var(--line);position:relative}
+.vrow span:first-child{text-align:left}.vrow:first-child{position:sticky;top:0;z-index:1;background:#101c2a;color:var(--muted);font-size:13px}
+.vrow i{position:absolute;bottom:0;height:2px;background:var(--sun);border-radius:3px}
+.vgroup{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.vgroup button{flex:1}
+.vmap{display:grid;gap:13px}
+.vmap select{width:100%;font-size:16px;border-radius:10px;background:#112434;border:1px solid #325060;color:white;padding:9px}
+.vmap label{display:grid;gap:5px;font-size:13px;color:var(--muted);min-width:0}
+.vswitch{color:var(--a);font-weight:600;font-size:14px;min-height:38px}
+.vswitch[aria-pressed=true]{color:#f3faff}
+.vsource{display:flex;justify-content:center;gap:18px;align-items:center}
+.vsource .vswitch[aria-pressed=true]{border-bottom:2px solid var(--a)}
+.van .stack:has(.vsource){grid-template-rows:39px 52px minmax(0,1fr) 90px}
+.van .stack .vsource{grid-column:1/3}
+.van .stack:has(.vsource) .plot{min-height:0}
+.phone .vhome,.phone .vreport{grid-template-columns:1fr;height:auto;gap:10px}
+.phone .vpanel{gap:12px}.phone .vpanel p,.phone .vpanel li{font-size:14px}
+.phone .vpanel .notice{font-size:12px}
+.phone .vpanel .land{max-height:126px}
+.phone .vrow{font-size:13px}.phone .vrow:first-child{font-size:11px}
+.phone .vpanel .val{font-size:28px}
+.phone .vreport .vlist{overflow:visible}
+.phone .vpanel .action{font-size:14px;padding:10px}
+.phone .vpanel ol{gap:9px}
+.phone .vpanel .title{font-size:17px}
+.phone .vgroup{gap:8px}
+.vhome .vpanel,.vreport .vpanel{min-width:0;overflow:auto}
+.phone .actions .link{min-width:32px}
+@media(max-width:351px){.phone .actions .link{min-width:21px}}
+
 </style>
 </head>
 <body>
@@ -443,7 +487,178 @@ document.addEventListener('visibilitychange',()=>{
 });
 addEventListener('pageshow',updateClock);
 
-const pages=['Overview','Battery','Solar','History','Settings','Climate','Level'];
+// Read-only SmartSolar History export. Keep raw files, identifiers and credentials out of storage.
+const vStore='pulse.victron.daily.v1';
+let vSaved=null,vDraft=null,vMessage='',vPicking=false,vBusy=false,vDelete=false;
+function esc(s){
+ return String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;');
+}
+function dayName(value,index){
+ const s=String(value??'').trim();
+ if(/^(?:day\s*)?-?\d{1,4}(?:\s*days? ago)?$/i.test(s))return /^-?\d+$/.test(s)?'Day '+s:s;
+ if(/^\d{1,4}[-/.]\d{1,2}[-/.]\d{1,4}$/.test(s))return s;
+ if(/^(today|yesterday)$/i.test(s))return s+'*';
+ return 'Row '+(index+1);
+}
+function validReport(d){
+ return d&&Number.isFinite(d.at)&&d.at>0&&d.at<=8640000000000000&&Array.isArray(d.rows)&&d.rows.length>0&&d.rows.length<=366&&d.rows.every(r=>typeof r.day==='string'&&r.day.length<=27&&Number.isFinite(r.wh)&&r.wh>=0&&r.wh<=1000000&&[r.min,r.max].every(v=>v===null||Number.isFinite(v)&&v>=0&&v<100)&&!(r.min!==null&&r.max!==null&&r.min>r.max));
+}
+try{const d=JSON.parse(localStorage.getItem(vStore));if(validReport(d))vSaved=d}catch{}
+function splitCsv(raw,separator){
+ const table=[];let row=[],cell='',quote=false;
+ for(let i=0;i<=raw.length;i++){
+  const c=i===raw.length?'\n':raw[i];
+  if(c==='"'){
+   if(quote&&raw[i+1]==='"'){cell+='"';i++}
+   else quote=!quote;
+  }else if(!quote&&(c===separator||c==='\n')){
+   row.push(cell.trim());cell='';
+   if(row.length>150)throw Error('Too many columns.');
+   if(c==='\n'){
+    if(row.some(s=>s))table.push(row);
+    row=[];if(table.length>600)throw Error('Choose a daily History CSV, not a Trends file.');
+   }
+  }else cell+=c;
+ }
+ if(quote)throw Error('The CSV has an unfinished quoted field.');
+ return table;
+}
+function norm(v){return String(v).toLowerCase().replace(/[^a-z0-9]/g,'')}
+function suggest(labels){
+ const names=labels.map(norm);
+ const find=re=>names.findIndex(s=>re.test(s));
+ return {
+ day:find(/^(?:day|date|daynumber|daysago|dayindex|dayoffset|days|daysequence|datum|ageindays)$/),
+ wh:find(/^(?:(?:pv|solar|daily|totaldaily|solarenergy|solarpanel|pvenergy)?(?:daily)?(?:yield|energy|energyyield|energyharvested|energyproduced)(?:perday)?(?:k?wh)?|k?wh)$/),
+ min:find(/^(?!.*(?:pv|solar))(?=.*min)(?=.*(?:bat|voltage|vmin|minv))/),
+ max:find(/^(?!.*(?:pv|solar|power|pmax))(?=.*max)(?=.*(?:bat|voltage|vmax|maxv))/)
+ };
+}
+function prepareHistory(raw){
+ raw=raw.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n');
+ if(!raw.trim()||raw.includes('\0'))throw Error('Choose a text CSV from VictronConnect History.');
+ let best=null;
+ for(const sep of [',',';','\t']){
+  let table;
+  try{table=splitCsv(raw,sep)}catch{continue}
+  for(const flip of [false,true]){
+   const rows=flip?Array.from({length:Math.max(0,...table.map(r=>r.length))},(_,i)=>table.map(r=>r[i]||'')):table;
+   for(let pos=0;pos<Math.min(rows.length-1,28);pos++){
+    let labels=rows[pos].slice();
+    if(labels.length<2||!labels.some(x=>/[A-Za-z]/.test(x)))continue;
+    let start=pos+1;
+    if(rows[start].some(x=>/^(?:k?wh|v|w|a|ah)$/i.test(x))&&!rows[start].some(x=>/^\d/.test(x))){
+     labels=labels.map((x,i)=>(x+' '+(rows[start][i]||'')).trim());start++;
+    }
+    const map=suggest(labels);
+    const match=rows.slice(start).filter(r=>r.length===labels.length);
+    if(!match.length)continue;
+    const score=Number(map.wh>=0)*30+Number(map.day>=0)*9+Number(map.min>=0)*6+Number(map.max>=0)*6+Math.min(match.length,8)+Math.min(labels.length,10)*.05-(flip?3:0)-pos*.1;
+    if(!best||score>best.score)best={labels,rows:rows.slice(start),map,score};
+   }
+  }
+ }
+ if(!best)throw Error('Could not read this table. Export History as CSV from SmartSolar.');
+ const wh=norm(best.labels[best.map.wh]||'');
+ best.scale=wh.endsWith('kwh')?1000:wh.endsWith('wh')?1:0;
+ return best;
+}
+function numericCell(cell,kind,scale){
+ const s=String(cell??'').trim().replace(/\s/g,'');
+ if(!s||/^(?:--?|—|na|n\/a|null)$/i.test(s))return null;
+ const m=s.match(/^(\d+(?:[.,]\d+)?)(kwh|wh|v)?$/i);
+ if(!m)return NaN;
+ const unit=m[2]?.toLowerCase();
+ if(unit&&unit!==(kind==='wh'?scale===1000?'kwh':'wh':'v'))return NaN;
+ return +m[1].replace(',','.');
+}
+function buildReport(d){
+ const {map,scale,rows,labels}=d;
+ const unit=norm(labels[map.wh]||'');
+ if(unit.endsWith('wh')&&scale!==(unit.endsWith('kwh')?1000:1))throw Error('The units must match the yield column.');
+ if(map.wh<0||![1,1000].includes(scale))throw Error('Choose the solar yield column and its units.');
+ const keys=Object.values(map).filter(v=>v>=0);
+ if(new Set(keys).size!==keys.length)throw Error('Each field needs its own column.');
+ const data=[];
+ for(const row of rows){
+  if(row.length===1&&/[a-z]/i.test(row[0]))continue;
+  if(row.length!==labels.length)throw Error('Inconsistent columns. Check the original CSV.');
+  if(map.day>=0&&/^(?:totals?|average|summary|lifetime|total yield)$/i.test(row[map.day]))continue;
+  const wh=numericCell(row[map.wh],'wh',scale);
+  if(wh===null)continue;
+  const min=numericCell(row[map.min],'min'),max=numericCell(row[map.max],'max');
+  data.push({day:dayName(row[map.day],data.length),wh:Math.round(wh*scale*100)/100,min,max});
+ }
+ const report={at:Date.now(),rows:data};
+ if(!validReport(report))throw Error('Check yield and battery columns. Leave unavailable voltage fields blank.');
+ return report;
+}
+function vSource(){
+ return '<div class="vsource"><button class="vswitch" data-page="3" aria-pressed="'+(page===3)+'">Demo graphs</button><button class="vswitch" data-page="7" aria-pressed="'+(page===7)+'">Victron CSV</button></div>';
+}
+function pickFile(){
+ return '<input type="file" id="vcsv" accept=".csv,.txt,text/csv,text/plain" hidden><button class="action" data-v="choose">'+icon('history')+(vBusy?'Reading…':'Choose History CSV')+'</button>';
+}
+function vWarning(){
+ return vMessage?'<p role="status" class="notice bad">'+esc(vMessage)+'</p>':'';
+}
+function vMapping(){
+ const d=vDraft;
+ let fields='';
+ for(const [key,name] of [['day','Day or date'],['wh','Solar yield'],['min','Battery minimum (V)'],['max','Battery maximum (V)']]){
+  fields+='<label>'+name+'<select data-col="'+key+'"><option value="-1">'+(key==='wh'?'Choose column':key==='day'?'Use row numbers':'Omit')+'</option>'+d.labels.map((x,i)=>'<option value="'+i+'" '+(i===d.map[key]?'selected':'')+'>'+esc(x.slice(0,50)||'Column '+(i+1))+'</option>').join('')+'</select></label>';
+ }
+ const units=seg('vunit',[[1,'Wh'],[1000,'kWh']],d.scale);
+ const preview=d.rows.filter(row=>row.length===d.labels.length).slice(0,2).map(row=>row.map(x=>esc(x.slice(0,25))).join(' · ')).join('<br>');
+ return '<div class="vhome">'+card('vpanel',title('Check the columns','history','cyan')+'<div class="vmap">'+fields+'</div>')+card('vpanel',title('Solar yield units','solar','sun')+units+'<div class="notice">First rows in the file</div><p style="overflow-wrap:anywhere;max-height:96px;overflow:auto">'+preview+'</p>'+vWarning()+'<div class="vgroup"><button class="action" data-v="cancel">Cancel</button><button class="action" data-v="save">'+(vSaved?'Replace history':'Import')+'</button></div>')+'</div>';
+}
+function victronPage(){
+ if(vDraft)return vMapping();
+ if(vSaved&&!vPicking){
+  const d=vSaved,rows=d.rows,peak=Math.max(1,...rows.map(r=>r.wh)),sum=rows.reduce((n,r)=>n+r.wh,0);
+  const date=new Date(d.at).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+  const list='<div class="vrow"><span>Day</span><span>Wh</span><span>Min V</span><span>Max V</span></div>'+rows.map(r=>'<div class="vrow"><span>'+esc(r.day)+'</span><span class="sun">'+r.wh+'</span><span>'+(r.min?.toFixed(2)??'—')+'</span><span>'+(r.max?.toFixed(2)??'—')+'</span><i style="width:'+100*r.wh/peak+'%"></i></div>').join('');
+  const remove=vDelete?'<div class="vgroup"><button class="action" data-v="cancel">Cancel</button><button class="action bad" data-v="remove">Clear data</button></div>':'<div class="vgroup"><button class="action" data-v="replace">New CSV</button><button class="action" data-v="delete">Clear</button></div>';
+  return '<div class="vreport">'+card('vpanel',title('Victron history','history','cyan','<small>Imported</small>')+'<div class="vhead">Solar yield · '+rows.length+' daily records</div>'+val(Math.round(sum*100)/100,'Wh')+detail('Imported',date)+'<p class="notice">Snapshot only. Days follow the export order. Relative labels refer to the export day. Overview still shows demo data.</p>'+vWarning()+remove)+card('vlist',list)+'</div>';
+ }
+ return '<div class="vhome">'+card('vpanel',title('Victron SmartSolar','solar','sun','<small>75/15</small>')+landscape().replace('0 0 530 210','153 5 377 195')+'<div class="vhead">Daily history</div><p>Test import of solar yield and battery voltage limits. Check against VictronConnect. This is a snapshot, with no live Bluetooth link.</p>')+
+ card('vpanel',title('Import from iPhone','history','cyan')+'<ol><li>Open <strong>VictronConnect</strong> near the van and select your SmartSolar.</li><li>Open <strong>History</strong>. Tap share or save at the top right, then <strong>Save to Files</strong>.</li><li>Choose the CSV below and check the columns and units.</li></ol><p class="notice">Processed on this device. No upload or Bluetooth key. Only daily values and labels are saved.</p>'+vWarning()+pickFile()+(vSaved?'<button class="vswitch" data-v="cancel">Back to saved history</button>':''))+'</div>';
+}
+document.addEventListener('change',async e=>{
+ const el=e.target;
+ if(el.dataset.col&&vDraft){vDraft.map[el.dataset.col]=Number(el.value);return}
+ if(el.id!=='vcsv'||!el.files.length)return;
+ const file=el.files[0];vBusy=true;vMessage='';
+ try{
+  if(file.size>1024*1024)throw Error('File too large. Select a daily History CSV under 1 MB.');
+  const buf=await file.arrayBuffer();
+  const bom=new Uint8Array(buf,0,Math.min(2,buf.byteLength));
+  const encoding=bom[0]===255&&bom[1]===254?'utf-16le':bom[0]===254&&bom[1]===255?'utf-16be':'utf-8';
+  vDraft=prepareHistory(new TextDecoder(encoding).decode(buf));
+ }catch(error){vMessage=error.message||'Unable to open this CSV.'}
+ vBusy=false;if(page===7)draw();
+});
+function vAction(key){
+ vMessage='';
+ if(key==='choose'){$('#vcsv').click();return}
+ if(key==='save'){
+  try{
+   const report=buildReport(vDraft);
+   try{localStorage.setItem(vStore,JSON.stringify(report))}catch{vMessage='Storage unavailable. Showing this import for this session only.'}
+   vSaved=report;vDraft=null;vPicking=false;
+  }catch(e){vMessage=e.message}
+ }
+ if(key==='replace')vPicking=true;
+ if(key==='cancel'){vPicking=false;vDraft=null;vDelete=false}
+ if(key==='delete')vDelete=true;
+ if(key==='remove'){
+  try{localStorage.removeItem(vStore);vSaved=null}catch{vMessage='Could not clear browser storage.'}
+  vDelete=false;
+ }
+ draw();
+}
+
+const pages=['Overview','Battery','Solar','History','Settings','Climate','Level','Victron'];
 const query=new URLSearchParams(location.search);
 let night=afterDark(new Date());
 let followClock=!['charge','full','low','lost'].includes(query.get('scene'));
@@ -464,11 +679,11 @@ function fit(){
 }
 addEventListener('resize',fit);
 function header(){
- const problem=lost()||mode==='low';
+ const problem=page!==7&&(lost()||mode==='low');
  $('.head').innerHTML=`<div class="brand"><svg viewBox="0 0 48 32" fill="none"><path pathLength="100" d="M2 17H12L19 3 26 29 33 11 37 17H46" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.5"/></svg>PULSE</div>
- <button class="flex quick wide" data-page="5" aria-label="Simulated climate"><span class="flex">${icon('climate','sun')}${environment(0)[0].toFixed(1)}°C</span><span class="flex">${icon('drop','cyan')}${environment(0)[1]}%</span></button>
+ ${page===7?'<span class="wide vhead">VictronConnect · CSV</span>':''}<button style="${page===7?'display:none':''}" class="flex quick wide" data-page="5" aria-label="Simulated climate"><span class="flex">${icon('climate','sun')}${environment(0)[0].toFixed(1)}°C</span><span class="flex">${icon('drop','cyan')}${environment(0)[1]}%</span></button>
  <div class="actions">
- <button class="link ${problem?'lost':''}" data-act="demo" aria-label="${problem?sample()[10]:'Simulated Bluetooth connection'}">${icon(problem?'alert':'bluetooth')}<span class="wide">${problem?sample()[10]:'SmartSolar'}</span></button>
+ <button class="link ${problem?'lost':''}" data-page="7" aria-label="Victron history import">${icon(page===7?'history':problem?'alert':'bluetooth')}<span class="wide">${page===7?'Offline file':problem?sample()[10]:'Victron'}</span></button>
  <button class="flex demo" data-act="demo">${icon('sliders')}Demo</button>
  <span class="clock">${night?icon('moon','cyan'):''}<time id="clock">${timeText(new Date())}</time></span></div>`;
 }
@@ -604,34 +819,35 @@ function plot(m,r,link=false,custom=null){
 }
 function detail(a,b,id=''){return '<div class="row detail">'+a+'<b data-val="'+id+'">'+b+'</b></div>'}
 function batteryPage(){
- return '<div class="sub">'+batt(false)+card('details',title('Battery details','battery','cyan')+detail('System','12 V leisure')+detail('Charge stage',sample()[8])+detail('Bluetooth',lost()?'Signal lost':'Connected')+'<p>Simulated estimate. Voltage alone can’t confirm charge.</p>')+plot(0,0,true)+'</div>';
+ return '<div class="sub">'+batt(false)+card('details',title('Battery details','battery','cyan')+detail('System','12 V leisure')+detail('Charge stage',sample()[8])+detail('Bluetooth demo',lost()?'Signal lost':'Simulated')+'<p>Simulated estimate. Voltage alone can’t confirm charge.</p>')+plot(0,0,true)+'</div>';
 }
 function solarPage(){
- return '<div class="sub">'+solar(false)+card('details tall',title('SmartSolar MPPT','solar','sun')+detail('Controller','75/15')+detail('Bluetooth',lost()?'Signal lost':'Connected')+detail('Charge stage',sample()[8])+detail('Charger output',lost()?'—':sample()[6].toFixed(1)+' A','output')+detail('Yield today',(sample()[7]??'—')+' Wh')+'<p>Charger output only. Appliances connected elsewhere in the van can still draw power.</p>')+plot(1,0,true)+'</div>';
+ return '<div class="sub">'+solar(false)+card('details tall',title('SmartSolar MPPT','solar','sun')+detail('Controller','75/15')+detail('Bluetooth demo',lost()?'Signal lost':'Simulated')+detail('Charge stage',sample()[8])+detail('Charger output',lost()?'—':sample()[6].toFixed(1)+' A','output')+detail('Yield today',(sample()[7]??'—')+' Wh')+'<p>Charger output only. Appliances connected elsewhere in the van can still draw power.</p>')+plot(1,0,true)+'</div>';
 }
 function seg(group,options,active){
  return '<div class="seg">'+options.map(([key,label])=>`<button data-${group}="${key}" aria-pressed="${active==key}">${label}</button>`).join('')+'</div>';
 }
 function historyPage(){
  const {values}=data(metric,range),unit=metric?'W':'V';
- return '<div class="stack">'+seg('metric',[[0,'Battery voltage'],[1,'Solar power']],metric)+seg('range',[[0,'6 hours'],[1,'24 hours'],[2,'7 days']],range)+plot(metric,range)+card('summary',pair(['Minimum',Math.min(...values),unit],['Maximum',Math.max(...values),unit]))+'</div>';
+ return '<div class="stack">'+vSource()+seg('metric',[[0,'Battery voltage'],[1,'Solar power']],metric)+seg('range',[[0,'6 hours'],[1,'24 hours'],[2,'7 days']],range)+plot(metric,range)+card('summary',pair(['Minimum',Math.min(...values),unit],['Maximum',Math.max(...values),unit]))+'</div>';
 }
 function toggle(label,key,v){return `<button class="row switch" role="switch" aria-checked="${v}" data-act="${key}">${label}<i></i></button>`}
 function views(){return seg('layout',[['auto','Auto'],['phone',icon('phone')+'Phone'],['van',icon('van')+'Van']],layout)}
 function settingsPage(){
- return '<div class="settings">'+card('',title('Display','van','cyan')+views()+nightHours()+'<label class="row" for="dim">Brightness <span id="pct">'+brightness+'%</span></label><input id="dim" type="range" min="40" max="100" step="5" value="'+brightness+'"><button class="action" data-act="demo">'+icon('sliders')+'Demo controls</button>')+card('',title('Warnings','sound','cyan')+toggle('Low battery sound','sound',sound)+'<button class="action" data-act="beep">'+icon('sound')+'Test warning sound</button><div class="note" id="feedback" role="status">Plays on this device while the demo is open. Check your volume before testing.</div><div class="note">PULSE · Demo 1.1<br>Power and climate are simulated. Only the clock and optional phone level use your device.</div><button class="action" data-act="reset">Reset demo</button>')+'</div>';
+ return '<div class="settings">'+card('',title('Display','van','cyan')+views()+nightHours()+'<label class="row" for="dim">Brightness <span id="pct">'+brightness+'%</span></label><input id="dim" type="range" min="40" max="100" step="5" value="'+brightness+'"><button class="action" data-act="demo">'+icon('sliders')+'Demo controls</button>')+card('',title('Warnings','sound','cyan')+toggle('Low battery sound','sound',sound)+'<button class="action" data-act="beep">'+icon('sound')+'Test warning sound</button><div class="note" id="feedback" role="status">Plays on this device while the demo is open. Check your volume before testing.</div><div class="note">PULSE · 1.2<br>Overview and climate are simulated. Open Victron for imported readings.<br><button class="vswitch" data-page="7">Victron history →</button></div><button class="action" data-act="reset">Reset demo</button>')+'</div>';
 }
 function draw(){
  if(page!==6&&levelSource!=='sim')leaveLevel();
  fit();header();
- $('nav').innerHTML=[0,5,6,3,4].map(i=>`<button data-page="${i}" ${(page===1||page===2?0:page)===i?'aria-current="page"':''}>${icon(pages[i].toLowerCase())}${pages[i]}</button>`).join('');
- main.innerHTML=[()=>'<div class="dash">'+batt(true)+solar(true)+plot(0,0,true)+'</div>',batteryPage,solarPage,historyPage,settingsPage,climatePage,levelPage][page]();
+ $('nav').innerHTML=[0,5,6,3,4].map(i=>`<button data-page="${i}" ${(page===1||page===2?0:page===7?3:page)===i?'aria-current="page"':''}>${icon(pages[i].toLowerCase())}${pages[i]}</button>`).join('');
+ main.innerHTML=[()=>'<div class="dash">'+batt(true)+solar(true)+plot(0,0,true)+'</div>',batteryPage,solarPage,historyPage,settingsPage,climatePage,levelPage,victronPage][page]();
  main.scrollTop=0;
  main.firstElementChild.classList.add('enter');
  dim();refresh();paintLevel();
 }
 function dim(){$('#unit').dataset.dark=String(night);$('#shade').style.opacity=1-brightness/100*(night ? .76 : 1)}
 function refresh(){
+ if(page===7)return;
  const d=sample();
  if(lost())return;
  const wave=Math.sin(tick*.57)*.65+Math.sin(tick*.23)*.35;
@@ -667,10 +883,13 @@ document.addEventListener('click',e=>{
  const b=e.target.closest('button');
  if(!b){if(e.target===modal)modal.close();return}
  const d=b.dataset;
+ if(d.v)return vAction(d.v);
+ if(d.vunit&&vDraft){vDraft.scale=+d.vunit;vMessage='';draw();return}
  if(d.act==='demo')return demo();
  if(d.act==='close')return modal.close();
  if(d.act==='beep')return beep();
  if(d.page!==undefined){
+ if(+d.page!==7){vDraft=null;vPicking=vDelete=false;vMessage=''}
  if(+d.page===3&&page!==3){metric=page===2?1:0;range=0}
  page=+d.page;
  }
