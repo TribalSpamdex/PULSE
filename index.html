@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#04090f">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="PULSE">
-<title>PULSE · Campervan power demo</title>
+<title>PULSE · Campervan dashboard</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='12' fill='%23061019'/%3E%3Cpath d='M3 25H13L20 8L27 40L33 20L37 25H45' fill='none' stroke='%233be7fa' stroke-width='4' stroke-linejoin='round'/%3E%3C/svg%3E">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -131,6 +131,88 @@ h2{font-size:21px;letter-spacing:-.035em}.options{display:grid;gap:7px}
 @media(max-height:670px){.phone .dash{grid-template-rows:minmax(238px,2fr) 106px minmax(113px,1fr)}}
 @media(max-height:620px){.phone .dash{grid-template-rows:minmax(225px,2fr) 100px minmax(106px,1fr)}.phone .pill{font-size:10px}.phone .dash .panel{padding:10px 12px}}
 @media(min-width:550px) and (min-height:630px){.van #stage{border-radius:22px;box-shadow:0 0 0 1px #ffffff19,0 20px 100px #0009}}
+.clock{display:flex;align-items:center;gap:7px;font-size:21px;letter-spacing:.01em;font-weight:550}
+.clock .ico{width:18px;height:18px}
+.phone .clock{font-size:16px;gap:5px}.phone .clock .ico{width:15px}
+.phone .actions{gap:12px}.phone .link{width:22px;height:35px;justify-content:center}
+.phone .head{padding:0 16px}.phone .demo{height:36px;padding:0 10px}
+@media(max-width:386px){.phone .actions{gap:7px}.phone .head{padding:0 12px}.phone .clock{font-size:15px}.phone .brand{font-size:16px;letter-spacing:.15em}.phone .brand svg{width:30px}}
+@media(max-width:350px){.phone .clock .ico,.phone .demo .ico{display:none}.phone .actions{gap:5px}.phone .head{padding:0 10px}}
+#unit[data-dark=true]{background:radial-gradient(ellipse at 45% 0%,#0e1728,transparent 46%),#02050a}
+.quick{font-size:16px;color:#e5f4ff;gap:6px;padding:10px 0}
+.quick .ico{width:19px;height:19px}
+.quick span+span{margin-left:11px}
+.hours{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.hours label{display:grid;gap:6px;color:var(--muted);font-size:13px;min-width:0}
+.hours input{appearance:none;background:#102233;border:1px solid #71cee034;display:block;border-radius:10px;color:#e5f7ff;padding:0 9px;min-width:0;font:inherit;font-size:16px;height:38px;text-align:center}
+.hours input::-webkit-date-and-time-value{text-align:center}
+.van .settings .panel{gap:14px}.settings .panel{gap:12px}
+.settings .note{font-size:14px}.phone .settings .note{font-size:13px}
+.env,.leveller{display:grid;height:100%;gap:14px;grid-template-columns:390px 1fr;grid-template-rows:1fr 1fr}
+.env .zone{display:grid;align-content:space-between;background:radial-gradient(ellipse at 94% 0%,var(--tint),transparent 74%),var(--panel);gap:9px}
+.zone .val{font-size:44px}.zone .val em{color:var(--ink)}.zone .title{color:var(--ink)}
+.zone[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 22px var(--tint)}
+.zone .flex{gap:6px}.zone .detail{font-size:15px}.zone .detail .ico{height:16px;width:16px}
+.climplot,.scope{grid-row:1/3;grid-column:2;display:flex;flex-direction:column;gap:15px}
+.climplot .plot{padding:3px;border:0;box-shadow:none;min-height:120px;background:none;flex:1;overflow:visible}
+.climplot .plot .title{font-size:16px}
+.climplot .seg button{font-size:14px}
+.climplot .chart{margin-right:9px}
+.climplot .note{font-size:13px}
+.climplot .detail{font-size:15px}
+.climplot .title .kicker{font-size:10px}
+.climplot .row span{white-space:nowrap}
+.leveller{grid-template-columns:1.12fr 1fr;grid-template-rows:1fr}
+.scope{grid-area:auto;gap:4px;background:radial-gradient(ellipse at 50% 46%,#10374488,transparent 66%),var(--panel)}
+.scope .title small{font-size:13px;font-weight:500;letter-spacing:.01em}
+.scope .metrics{padding-top:10px}
+.scope .metrics .val{font-size:25px}
+.instrument{flex:1;display:flex;min-height:0;position:relative}
+.instrument svg{position:absolute;width:100%;height:100%;inset:0}
+.instrument text{font-size:11px;letter-spacing:1.5px;fill:#adbfce;font-weight:600;text-anchor:middle}
+#bubble{fill:var(--ink);filter:drop-shadow(0 0 7px var(--ink))}
+#bubble[hidden]{display:none}
+.levelbox{display:flex;flex-direction:column;justify-content:space-between;gap:10px}
+.levelbox .note{font-size:14px}
+.levelbox #status{font-size:21px;font-weight:550;letter-spacing:-.02em}
+.levelbox .seg .ico{vertical-align:-4px}
+.adjust{display:grid;gap:7px}
+.adjust label{font-size:14px;color:#c2d1de}.adjust b{font-size:13px;font-weight:500;color:var(--a)}
+.adjust input{height:32px}.levelbox .action{width:100%}
+.levelbox button:disabled{opacity:.44;cursor:default}
+@media(max-height:720px){.phone .levelbox .note{font-size:13px}}
+.phone .env{height:auto;min-height:100%;grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr;gap:11px}
+.phone .zone{padding:15px 13px;gap:13px}.phone .zone .val{font-size:32px}
+.phone .zone .detail{font-size:13px;gap:2px}.phone .zone .title{font-size:15px}
+.phone .climplot{grid-area:2/1/3/3;gap:13px}
+.phone .climplot .seg button{font-size:13px}
+.phone .climplot .detail{font-size:14px}
+.phone .climplot .note{font-size:12px}
+.phone .climplot .title .kicker{font-size:9px;letter-spacing:.09em}
+.phone .climplot .plot .title{font-size:14px}
+.phone .leveller{height:auto;min-height:100%;grid-template-columns:1fr;grid-template-rows:minmax(295px,1fr) auto;gap:11px}
+.phone .levelbox{gap:11px}
+.phone .levelbox #status{font-size:18px}
+.phone .scope .metrics .val{font-size:22px}
+.phone .levelbox .note{font-size:13px}
+@media(max-width:370px){.phone .zone{padding:12px 9px}.phone .zone .detail{font-size:12px}.phone .zone .val{font-size:28px}.phone .climplot .seg button{font-size:12px}.phone .zone .detail .ico{display:none}}
+@media(max-height:690px){.phone .leveller{grid-template-rows:minmax(260px,1fr) auto}.phone .levelbox{gap:7px}.phone .adjust{gap:4px}.phone .adjust input{height:26px}}
+
+@media(max-height:790px){
+ .phone .leveller{grid-template-rows:minmax(247px,1fr) auto}
+ .phone .levelbox{gap:7px}.phone .adjust{gap:5px}.phone .adjust input{height:28px}
+ .phone .levelbox .action{padding:10px}
+}
+@media(max-height:680px){
+ .phone .leveller{grid-template-rows:minmax(229px,1fr) auto}
+ .phone .levelbox{gap:6px}
+}
+.phone .settings .panel>.row{font-size:14px}
+.phone .settings .panel>.row small{font-size:11px}
+.phone .quick{display:none}
+.phone .leveller .scope .title small{font-size:12px}
+.levelbox .flex .action{flex:1;min-width:0;padding-inline:4px}
+.phone .levelbox .flex .action{font-size:13px}
 </style>
 </head>
 <body>
@@ -142,6 +224,11 @@ h2{font-size:21px;letter-spacing:-.035em}.options{display:grid;gap:7px}
 'use strict';
 const $=s=>document.querySelector(s);
 const icons={
+climate:'M9 14V5a3 3 0 1 1 6 0v9a5 5 0 1 1-6 0M12 9v9m-1-1a1 1 0 1 0 2 0 1 1 0 0 0-2 0M18 6h3m-3 4h2',
+outside:'M1 20 9 6l5 8 3-5 6 11H1ZM6 11l3 2 2-2M15 4h.1',
+drop:'M12 2C10 6 4.8 11 4.8 15a7.2 7.2 0 0 0 14.4 0C19.2 11 14 6 12 2ZM9 16q.5 2 2.5 2',
+level:'M12 3a9 9 0 1 0 0 18 9 9 0 1 0 0-18M12 1v5m0 12v5M1 12h5m12 0h5M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
+
 overview:'M3 4a1 1 0 0 1 1-1h5a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z M14 4q0-1 1-1h5q1 0 1 1v5q0 1-1 1h-5q-1 0-1-1z M3 15q0-1 1-1h5q1 0 1 1v5q0 1-1 1H4q-1 0-1-1z M14 15q0-1 1-1h5q1 0 1 1v5q0 1-1 1h-5q-1 0-1-1z',
 battery:'M4 6h13q2 0 2 2v8q0 2-2 2H4q-2 0-2-2V8q0-2 2-2zM22 10v4M6 10v4m4-4v4m4-4v4',
 solar:'M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5',
@@ -165,11 +252,204 @@ const modes={
  low:['Low battery','alert','bad',18,11.86,0,0,0,'Off','05:25','Low voltage'],
  lost:['Bluetooth lost','bluetooth','bad',null,null,null,null,null,'Unknown','13:43','Signal lost']
 };
-const pages=['Overview','Battery','Solar','History','Settings'];
+// Use the local wall clock. Recheck after suspension and changes of time zone.
+const pad=n=>String(n).padStart(2,'0');
+const hm=d=>pad(d.getHours())+':'+pad(d.getMinutes());
+const timeText=d=>hm(d)+':'+pad(d.getSeconds());
+const defaults={start:'21:00',end:'07:00',brightness:100,sound:false};
+const prefs={...defaults};
+const validTime=t=>typeof t==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(t);
+try{
+ const v=JSON.parse(localStorage.getItem('pulse.settings.1'));
+ if(v&&validTime(v.start)&&validTime(v.end)&&v.start!==v.end){prefs.start=v.start;prefs.end=v.end}
+ if(Number.isInteger(v?.brightness)&&v.brightness>=40&&v.brightness<=100)prefs.brightness=v.brightness;
+ prefs.sound=v?.sound===true;
+}catch{}
+function saveSettings(){
+ prefs.brightness=brightness;prefs.sound=sound;
+ try{localStorage.setItem('pulse.settings.1',JSON.stringify(prefs))}catch{}
+}
+function afterDark(d){
+ const now=hm(d),{start,end}=prefs;
+ return start>end?now>=start||now<end:now>=start&&now<end;
+}
+function automaticPower(){return night?'night':'charge'}
+function updateClock(){
+ const now=new Date(),dark=afterDark(now);
+ if(dark!==night){
+  night=dark;if(followClock)mode=automaticPower();
+  if(page===0||page===1||page===2||page===3)draw();
+  else{header();dim()}
+ }
+ const clock=$('#clock');if(clock)clock.textContent=timeText(now);
+ if($('#schedule'))$('#schedule').textContent=night?'Dimmed automatically':'Automatic dimming';
+}
+function nightHours(){
+ return '<div class="row"><span class="flex">'+icon('moon','cyan')+'<span id="schedule">'+(night?'Dimmed automatically':'Automatic dimming')+'</span></span><small>Local time</small></div>'+
+ '<div class="hours"><label>Dim at<input type="time" id="start" required value="'+prefs.start+'"></label><label>Brighten at<input type="time" id="end" required value="'+prefs.end+'"></label></div><small id="timeError" role="status" hidden></small>';
+}
+document.addEventListener('change',e=>{
+ const k=e.target.id;
+ if(!['start','end'].includes(k))return;
+ const value=e.target.value,err=$('#timeError');
+ if(!validTime(value)||value===prefs[k==='start'?'end':'start']){
+  e.target.value=prefs[k];err.textContent='Choose two different times.';err.hidden=false;return;
+ }
+ err.hidden=true;prefs[k]=value;saveSettings();updateClock();
+});
+
+// Illustrative climate samples are independent of SmartSolar data.
+let zone=0,climateMetric=0,climatePreset=0;
+const climates=[
+ [[21.4,54],[9.2,78]],[[19.6,81],[8.4,95]],[[16.8,58],[-2.3,86]]
+];
+function dew(t,h){
+ const g=Math.log(h/100)+17.62*t/(243.12+t);
+ return 243.12*g/(17.62-g);
+}
+function environment(z,ago=0){
+ const [temp,rh]=climates[climatePreset][z],now=new Date(),h=now.getHours()+now.getMinutes()/60;
+ const wave=x=>Math.cos((x-15)*Math.PI/12);
+ const shift=wave(h-ago)-wave(h);
+ const t=temp+shift*(z?3.2:1.25)+.18*Math.sin(ago*1.78);
+ const u=Math.max(1,Math.min(100,rh-shift*(z?6:4)+Math.sin(ago*1.96)));
+ return [+t.toFixed(1),Math.round(u),+dew(t,u).toFixed(1)];
+}
+function climateData(){
+ const values=Array.from({length:97},(_,i)=>environment(zone,24-i/4)[climateMetric]);
+ const labels=Array.from({length:5},(_,i)=>i===4?'Now':hm(new Date(Date.now()-(4-i)*21600000)));
+ return {values,labels};
+}
+function climatePage(){
+ const units=['°C','%','°C'],names=['Temperature','Humidity','Dew point'];
+ const panels=['Inside','Outside'].map((name,i)=>{
+  const [t,rh,dp]=environment(i);
+  return `<button class="panel zone" style="--ink:${i?'#62dfff':'#ffd18c'};--tint:${i?'#10bffe23':'#ffa33620'}" data-zone="${i}" aria-pressed="${zone===i}">
+  ${title(name,i?'outside':'climate','',zone===i?icon('check'):'')}${val(t.toFixed(1),'°C')}
+  <div class="row detail"><span class="flex">${icon('drop','cyan')}Humidity</span><b>${rh}%</b></div>
+  ${detail('Dew point',dp.toFixed(1)+' °C')}</button>`;
+ }).join('');
+ const {values,labels}=climateData(),unit=units[climateMetric],label=names[climateMetric];
+ const stats=detail('24h low',Math.min(...values)+unit)+detail('24h high',Math.max(...values)+unit);
+ const text=climatePreset===2?'Below freezing outside · '+environment(1)[0].toFixed(1)+' °C':climatePreset===1?'Damp cabin · Condensation may form on surfaces at or below '+environment(0)[2].toFixed(1)+' °C.':climateMetric===2?'Moisture can form on surfaces cooler than the dew point.':'Tap Inside or Outside to compare the last 24 hours.';
+ const chart=plot(0,1,false,{values,labels,unit,label,colour:zone?'#51dfff':'#ffca79'});
+ return '<div class="env">'+panels+card('climplot',title(zone?'Outside climate':'Inside climate','climate','cyan','<span class="kicker">Simulated</span>')+
+ seg('climate',names.map((name,i)=>[i,name]),climateMetric)+chart+
+ '<div class="row">'+stats+'</div><div class="note"><span class="'+(climatePreset?'sun':'')+'">'+text+'</span>'+'</div>'+
+ seg('weather',[[0,'Mild'],[1,'Damp'],[2,'Frost']],climatePreset))+'</div>';
+}
+
+// Phone held face up, earpiece towards the windscreen. Positive pitch = front high.
+// Positive roll here means right high, opposite the device's gamma sign.
+let sim=[1.6,-1.2],levelSource='sim',raw=null,zero=[0,0],calibrated=false;
+let motionTimeout,requestId=0,notice='',lastMotion=0;
+function leaveLevel(){
+ ++requestId;removeEventListener('deviceorientation',orientation);
+ clearTimeout(motionTimeout);levelSource='sim';notice='';raw=null;
+}
+function failMotion(msg){
+ leaveLevel();levelSource='error';notice=msg;
+ if(page===6)draw();
+}
+function watchMotion(ms){
+ clearTimeout(motionTimeout);
+ motionTimeout=setTimeout(()=>failMotion('No fresh motion data. Open in Safari on a compatible phone and try again.'),ms);
+}
+async function startMotion(){
+ leaveLevel();
+ const id=requestId,api=window.DeviceOrientationEvent;
+ if(!api||!window.isSecureContext)return failMotion('Motion sensors unavailable here. Use Safari on your phone over HTTPS.');
+ levelSource='waiting';draw();
+ try{
+  const ok=typeof api.requestPermission!=='function'||await api.requestPermission()==='granted';
+  if(requestId!==id||page!==6)return;
+  if(!ok)return failMotion('Motion access was denied. Allow motion in your browser to use the phone level.');
+  addEventListener('deviceorientation',orientation);
+  watchMotion(6000);
+ }catch{if(id===requestId)failMotion('Unable to start motion. Open PULSE in Safari and allow sensor access.')}
+}
+function orientation(e){
+ if(page!==6||!Number.isFinite(e.beta)||!Number.isFinite(e.gamma))return;
+ const now=performance.now();
+ if(now-lastMotion<40&&raw)return;
+ lastMotion=now;watchMotion(4000);
+ const state=levelSource;
+ if(Math.max(Math.abs(e.beta),Math.abs(e.gamma))>15){
+  raw=null;levelSource='flat';
+ }else{
+  const next=[e.beta,-e.gamma];
+  raw=raw?next.map((v,i)=>raw[i]*.78+v*.22):next;
+  levelSource='phone';
+ }
+ if(state!==levelSource)draw();else paintLevel();
+}
+function levelPage(){
+ const simulated=levelSource==='sim',ready=levelSource==='phone',missing=levelSource==='error';
+ const source=simulated?'Simulation':ready?'Phone sensor':missing?'Unavailable':'Phone';
+ const body=`<div class="instrument">
+ <svg viewBox="0 0 330 246" aria-label="Two-axis spirit level. The bubble moves towards the high side." role="img">
+ <defs><radialGradient id="glass"><stop stop-color="#133540"/><stop offset="1" stop-color="#06121c"/></radialGradient></defs>
+ <g transform="translate(165 123)" fill="none">
+ <circle r="99" stroke="#275365" stroke-width="1.2" fill="url(#glass)"/>
+ <circle r="92" stroke="#5999b0" stroke-width="6" stroke-dasharray="1 4.78"/>
+ <circle r="78" stroke="#41738780"/><circle r="51" stroke="#41738780"/>
+ <path d="M0-99V99M-99 0H99" stroke="#467788" stroke-dasharray="3 4"/>
+ <path d="M-29-54Q-29-69-18-71Q0-74 18-71Q29-69 29-54V59Q29 68 21 69H-21Q-29 68-29 59Z" fill="#70e6f914" stroke="#67cfe37a" stroke-width="1.5"/>
+ <path d="M-24-50Q0-59 24-50L20-34Q0-38-20-34ZM-21 50H21V61H-21Z" fill="#61bcc733" stroke="#81d9eb88"/>
+ <path d="M-29-32h-8v5h8m58-5h8v5h-8M-24-24V44m48-68V44" stroke="#85d1e69c" stroke-width="2"/>
+ <circle r="18" stroke="#61efcb" stroke-width="1.5"/><path d="M-7 0H7M0-7V7" stroke="#64ffda"/>
+ <g id="bubble" hidden><circle r="10" stroke="#e8ffff" stroke-width="1.6"/><circle cx="-3" cy="-3" r="3" fill="#fff" opacity=".7"/></g></g>
+ <text x="165" y="14">FRONT</text><text x="165" y="240">REAR</text><text x="32" y="127">LEFT</text><text x="298" y="127">RIGHT</text></svg></div>`;
+ const dial=title('Van leveller','level','cyan','<small id="source">'+source+'</small>')+body+
+ pair(['Front / rear','—','°','pitch'],['Left / right','—','°','roll']);
+ let controls='';
+ if(simulated){
+  controls='<p class="note">Adjust the simulated slope. The bubble moves towards the high side.</p>'+
+  '<div class="adjust">'+['Front / rear','Left / right'].map((label,i)=>
+   `<label class="row" for="axis${i}">${label}<b id="axisText${i}"></b></label><input id="axis${i}" type="range" min="-5" max="5" step="0.1" value="${sim[i]}" data-axis="${i}">`).join('')+'</div><button class="action" data-act="flat">Centre demo</button>';
+ }else{
+  controls='<p class="note">'+(missing?notice:'Park first. Lay the phone face up on a flat surface with the top edge pointing towards the windscreen. Keep the camera bump clear.')+'</p>';
+  if(missing)controls+='<button class="action" data-act="sensor">Try again</button>';
+  else controls+='<p class="note" id="reference">'+(calibrated?'Using your saved reference for this session.':'Only set zero on a surface you know is level.')+'</p><div class="flex"><button class="action" data-act="zero" '+(ready?'':'disabled')+'>Set zero</button><button class="action" data-act="clearzero" '+(calibrated?'':'disabled')+'>Reset zero</button></div>';
+ }
+ return '<div class="leveller">'+card('scope',dial)+card('levelbox',seg('sensor',[['sim','Demo'],['phone',icon('phone')+'Use phone']],simulated?'sim':'phone')+'<div id="status" role="status"></div>'+controls)+'</div>';
+}
+function paintLevel(){
+ if(page!==6)return;
+ const status=$('#status'),bubble=$('#bubble');
+ const value=levelSource==='sim'?sim:raw?.map((x,i)=>x-zero[i]);
+ if(!value){
+  status.textContent=levelSource==='flat'?'Lay the phone face up':levelSource==='error'?'No sensor reading':'Waiting for motion…';
+  return;
+ }
+ const [p,r]=value.map(x=>Math.round(x*10)/10);
+ const desc=[Math.abs(p)<=.5?'':p>0?'Rear':'Front',Math.abs(r)<=.5?'':r>0?'Left':'Right'];
+ const low=desc.filter(Boolean).join(' + '),ink=low?'#ffcd80':'#5bf0bb';
+ const msg=low?low+' low':'Level within ±0.5°';
+ if(status.textContent!==msg)status.textContent=msg;
+ status.style.color=ink;
+ for(const [i,key] of ['pitch','roll'].entries()){
+  const deg=[p,r][i],txt=$('#axisText'+i),angle=Math.abs(deg).toFixed(1);
+  $('[data-val='+key+']').textContent=angle;
+  if(txt)txt.textContent=desc[i]?desc[i]+' low':'Level';
+ }
+ const scale=Math.min(15,76/Math.max(.01,Math.hypot(p,r)));
+ bubble.removeAttribute('hidden');bubble.style.setProperty('--ink',ink);
+ bubble.setAttribute('transform','translate('+r*scale+' '+(-p*scale)+')');
+}
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden&&page===6&&levelSource!=='sim')failMotion('Phone level paused while the page was hidden. Restart when ready.');
+ if(!document.hidden)updateClock();
+});
+addEventListener('pageshow',updateClock);
+
+const pages=['Overview','Battery','Solar','History','Settings','Climate','Level'];
 const query=new URLSearchParams(location.search);
-let mode=Object.hasOwn(modes,query.get('scene'))?query.get('scene'):'charge';
+let night=afterDark(new Date());
+let followClock=!['charge','full','low','lost'].includes(query.get('scene'));
+let mode=followClock?automaticPower():query.get('scene');
 let layout=['phone','van'].includes(query.get('view'))?query.get('view'):'auto';
-let page=0,range=0,metric=0,tick=0,van=false,night=mode==="night",brightness=100,sound=false,ctx;
+let page=Math.max(0,pages.findIndex(p=>p.toLowerCase()===location.hash.slice(1))),range=0,metric=0,tick=0,van=false,brightness=prefs.brightness,sound=prefs.sound,ctx;
 const modal=$('dialog'), main=$('#content');
 const sample=()=>modes[mode];
 const lost=()=>mode==='lost';
@@ -186,11 +466,11 @@ addEventListener('resize',fit);
 function header(){
  const problem=lost()||mode==='low';
  $('.head').innerHTML=`<div class="brand"><svg viewBox="0 0 48 32" fill="none"><path pathLength="100" d="M2 17H12L19 3 26 29 33 11 37 17H46" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.5"/></svg>PULSE</div>
+ <button class="flex quick wide" data-page="5" aria-label="Simulated climate"><span class="flex">${icon('climate','sun')}${environment(0)[0].toFixed(1)}°C</span><span class="flex">${icon('drop','cyan')}${environment(0)[1]}%</span></button>
  <div class="actions">
  <button class="link ${problem?'lost':''}" data-act="demo" aria-label="${problem?sample()[10]:'Simulated Bluetooth connection'}">${icon(problem?'alert':'bluetooth')}<span class="wide">${problem?sample()[10]:'SmartSolar'}</span></button>
  <button class="flex demo" data-act="demo">${icon('sliders')}Demo</button>
- <button class="iconbtn" data-act="night" aria-label="Night mode" aria-pressed="${night}">${icon(night?'solar':'moon',night?'sun':'')}</button>
- <b class="wide">${sample()[9]}</b></div>`;
+ <span class="clock">${night?icon('moon','cyan'):''}<time id="clock">${timeText(new Date())}</time></span></div>`;
 }
 function gauge(){
  const pct=sample()[3],bad=mode==='low';
@@ -216,7 +496,7 @@ function gauge(){
 }
 // Draw a fixed alpine skyline, lake reflections and a silhouetted camper at the water's edge.
 function landscape(){
- const dark=night||mode==='night'||mode==='low',hue=dark?'#9fcaff':'#ffdc9d';
+ const dark=night,hue=dark?'#9fcaff':'#ffdc9d';
  let n=73;
  const rand=()=>((n=n*16807%2147483647)/2147483647);
  function forest(start,end,base,size){
@@ -278,7 +558,7 @@ function solar(link){
  return card('solar',landscape()+title('Solar input','solar','sun',link?icon('arrow','chev'):'')+val(sample()[5],'W','watts')+'<small>Today <b>'+(sample()[7]??'—')+' Wh</b></small>',link?2:0);
 }
 function data(m,r){
- const d=sample(),now=d[9].split(':').map(Number),t=now[0]+now[1]/60;
+ const d=sample(),now=new Date(),t=now.getHours()+now.getMinutes()/60;
  const span=[6,24,168][r],count=[48,96,168][r];
  const values=[],labels=[];
  for(let i=0;i<=count;i++){
@@ -305,16 +585,17 @@ function data(m,r){
  }
  return {values,labels};
 }
-function plot(m,r,link=false){
- const {values,labels}=data(m,r),colour=m?'#ffcd78':'#36e7ff';
- const high=m?200:Math.ceil(Math.max(...values)*2)/2,low=m?0:Math.floor(Math.min(...values)*2)/2;
+function plot(m,r,link=false,custom=null){
+ const {values,labels}=custom||data(m,r),colour=custom?.colour||(m?'#ffcd78':'#36e7ff');
+ const high=custom?Math.ceil(Math.max(...values)+.1):m?200:Math.ceil(Math.max(...values)*2)/2;
+ const low=custom?Math.floor(Math.min(...values)-.1):m?0:Math.floor(Math.min(...values)*2)/2;
  const route=values.map((x,i)=>[i*420/(values.length-1),97-94*(x-low)/(high-low)]);
  const path=route.map(([x,y],i)=>(i?'L':'M')+x.toFixed(1)+' '+y.toFixed(1)).join(' ');
  const ticks=[high,(high+low)/2,low];
- const heading=title(m?'Solar power':'Battery voltage',link?'':'history','cyan','<span class="flex"><small>'+(lost()?'Before loss':['Last 6 hours','Last 24 hours','Last 7 days'][r])+'</small>'+(link?icon('arrow','chev'):'')+'</span>');
+ const heading=title(custom?.label||(m?'Solar power':'Battery voltage'),link?'':'history','cyan','<span class="flex"><small>'+(!custom&&lost()?'Before loss':['Last 6 hours','Last 24 hours','Last 7 days'][r])+'</small>'+(link?icon('arrow','chev'):'')+'</span>');
  return card('plot',heading+`<div class="chart">
- ${ticks.map((x,i)=>'<span class="axis y" style="top:'+(3+i*47)+'%">'+(m?x+'W':Number(x.toFixed(2))+'V')+'</span>').join('')}
- <svg viewBox="0 0 420 100" preserveAspectRatio="none" role="img" aria-label="Simulated ${m?'solar watts':'battery volts'} from ${Math.min(...values)} to ${Math.max(...values)}">
+ ${ticks.map((x,i)=>'<span class="axis y" style="top:'+(3+i*47)+'%">'+(custom?x+custom.unit:(m?x+'W':Number(x.toFixed(2))+'V'))+'</span>').join('')}
+ <svg viewBox="0 0 420 100" preserveAspectRatio="none" role="img" aria-label="Simulated ${custom?.label||(m?'solar watts':'battery volts')} from ${Math.min(...values)} to ${Math.max(...values)}">
  <defs><linearGradient id="fill" x2="0" y2="1"><stop stop-color="${colour}" stop-opacity=".34"/><stop offset="1" stop-color="${colour}" stop-opacity=".01"/></linearGradient></defs>
  <path d="M0 3H420M0 50H420M0 97H420" fill="none" stroke="#b4ddff32" stroke-dasharray="4 5" vector-effect="non-scaling-stroke"/>
  <path fill="url(#fill)" d="${path}L420 100H0Z"/><path d="${path}" fill="none" stroke="${colour}" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
@@ -338,17 +619,18 @@ function historyPage(){
 function toggle(label,key,v){return `<button class="row switch" role="switch" aria-checked="${v}" data-act="${key}">${label}<i></i></button>`}
 function views(){return seg('layout',[['auto','Auto'],['phone',icon('phone')+'Phone'],['van',icon('van')+'Van']],layout)}
 function settingsPage(){
- return '<div class="settings">'+card('',title('Display','van','cyan')+views()+toggle('Night mode','night',night)+'<label class="row" for="dim">Brightness <span id="pct">'+brightness+'%</span></label><input id="dim" type="range" min="40" max="100" step="5" value="'+brightness+'"><button class="action" data-act="demo">'+icon('sliders')+'Demo controls</button>')+card('',title('Warnings','sound','cyan')+toggle('Low battery sound','sound',sound)+'<button class="action" data-act="beep">'+icon('sound')+'Test warning sound</button><div class="note" id="feedback" role="status">Plays on this device while the demo is open. Check your volume before testing.</div><div class="note">PULSE · Demo 1.0<br>All readings and warnings are simulated. No hardware is connected.</div><button class="action" data-act="reset">Reset demo</button>')+'</div>';
+ return '<div class="settings">'+card('',title('Display','van','cyan')+views()+nightHours()+'<label class="row" for="dim">Brightness <span id="pct">'+brightness+'%</span></label><input id="dim" type="range" min="40" max="100" step="5" value="'+brightness+'"><button class="action" data-act="demo">'+icon('sliders')+'Demo controls</button>')+card('',title('Warnings','sound','cyan')+toggle('Low battery sound','sound',sound)+'<button class="action" data-act="beep">'+icon('sound')+'Test warning sound</button><div class="note" id="feedback" role="status">Plays on this device while the demo is open. Check your volume before testing.</div><div class="note">PULSE · Demo 1.1<br>Power and climate are simulated. Only the clock and optional phone level use your device.</div><button class="action" data-act="reset">Reset demo</button>')+'</div>';
 }
 function draw(){
+ if(page!==6&&levelSource!=='sim')leaveLevel();
  fit();header();
- $('nav').innerHTML=pages.map((p,i)=>`<button data-page="${i}" ${page===i?'aria-current="page"':''}>${icon(p.toLowerCase())}${p}</button>`).join('');
- main.innerHTML=[()=>'<div class="dash">'+batt(true)+solar(true)+plot(0,0,true)+'</div>',batteryPage,solarPage,historyPage,settingsPage][page]();
+ $('nav').innerHTML=[0,5,6,3,4].map(i=>`<button data-page="${i}" ${(page===1||page===2?0:page)===i?'aria-current="page"':''}>${icon(pages[i].toLowerCase())}${pages[i]}</button>`).join('');
+ main.innerHTML=[()=>'<div class="dash">'+batt(true)+solar(true)+plot(0,0,true)+'</div>',batteryPage,solarPage,historyPage,settingsPage,climatePage,levelPage][page]();
  main.scrollTop=0;
  main.firstElementChild.classList.add('enter');
- dim();refresh();
+ dim();refresh();paintLevel();
 }
-function dim(){$('#shade').style.opacity=1-brightness/100*(night ? .68 : 1)}
+function dim(){$('#unit').dataset.dark=String(night);$('#shade').style.opacity=1-brightness/100*(night ? .76 : 1)}
 function refresh(){
  const d=sample();
  if(lost())return;
@@ -363,7 +645,7 @@ function refresh(){
 function demo(){
  modal.innerHTML=`<div class="sheet"><div class="row"><h2 id="heading">Demo controls</h2><button class="iconbtn" aria-label="Close" data-act="close">${icon('x')}</button></div>
  ${views()}<p>Auto switches to the van screen in landscape. Choose a simulated condition below.</p>
- <div class="options">${Object.entries(modes).map(([key,[name,ic,cls,p,v,w]])=>`<button class="flex option" data-scene="${key}" aria-pressed="${key===mode}">${icon(ic,cls)}<span>${name}<small>${v?p+'% · '+v.toFixed(2)+' V · '+w+' W':'Hide stale readings'}</small></span>${icon(key===mode?'check':'arrow',key===mode?'cyan':'muted')}</button>`).join('')}</div>
+ <div class="options">${[['auto',['Follow clock','history','cyan',null,null]],...Object.entries(modes).filter(([k])=>k!=='night')].map(([key,[name,ic,cls,p,v,w]])=>`<button class="flex option" data-scene="${key}" aria-pressed="${key===(followClock?'auto':mode)}">${icon(ic,cls)}<span>${name}<small> ${key==='auto'?'Automatic day and night readings':v?p+'% · '+v.toFixed(2)+' V · '+w+' W':'Hide stale readings'}</small></span>${icon(key===(followClock?'auto':mode)?'check':'arrow',key===(followClock?'auto':mode)?'cyan':'muted')}</button>`).join('')}</div>
  <p>Preview only · No connection to your van.</p></div>`;
  modal.showModal();
 }
@@ -377,7 +659,8 @@ async function beep(){
  }catch{if($('#feedback'))$('#feedback').textContent='This browser could not play the test sound.'}
 }
 function syncUrl(){
- const u=new URL(location.href);u.searchParams.set('view',layout);u.searchParams.set('scene',mode);
+ const u=new URL(location.href);u.searchParams.set('view',layout);if(followClock)u.searchParams.delete('scene');else u.searchParams.set('scene',mode);
+ u.hash=page?pages[page].toLowerCase():'';
  try{history.replaceState(null,'',u)}catch{}
 }
 document.addEventListener('click',e=>{
@@ -391,18 +674,29 @@ document.addEventListener('click',e=>{
  if(+d.page===3&&page!==3){metric=page===2?1:0;range=0}
  page=+d.page;
  }
- if(d.scene){mode=d.scene;tick=0;page=0;night=mode==='night';modal.close();if(mode==='low'&&sound)beep()}
+ if(d.scene){followClock=d.scene==='auto';mode=followClock?automaticPower():d.scene;tick=0;page=0;modal.close();if(mode==='low'&&sound)beep()}
  if(d.layout||d.act==='phone'){layout=d.layout||'phone';modal.close()}
  if(d.range!==undefined)range=+d.range;
  if(d.metric!==undefined)metric=+d.metric;
- if(d.act==='night')night=!night;
- if(d.act==='sound'){sound=!sound}
- if(d.act==='reset'){mode='charge';page=tick=0;layout='auto';brightness=100;night=sound=false}
- if(d.scene||d.layout||['reset','phone'].includes(d.act))syncUrl();
+ if(d.zone!==undefined)zone=+d.zone;
+ if(d.climate!==undefined)climateMetric=+d.climate;
+ if(d.weather!==undefined)climatePreset=+d.weather;
+ if(d.sensor==='phone'||d.act==='sensor')return startMotion();
+ if(d.sensor==='sim')leaveLevel();
+ if(d.act==='flat')sim=[0,0];
+ if(d.act==='zero'&&raw){zero=[...raw];calibrated=true}
+ if(d.act==='clearzero'){zero=[0,0];calibrated=false}
+ if(d.act==='sound'){sound=!sound;saveSettings()}
+ if(d.act==='reset'){Object.assign(prefs,defaults);night=afterDark(new Date());followClock=true;mode=automaticPower();page=tick=0;layout='auto';brightness=100;sound=false;saveSettings();
+  sim=[1.6,-1.2];zero=[0,0];calibrated=false;climatePreset=zone=climateMetric=metric=range=0}
+ if(d.page!==undefined||d.scene||d.layout||['reset','phone'].includes(d.act))syncUrl();
  draw();
 });
 document.addEventListener('input',e=>{
- if(e.target.id==='dim'){brightness=+e.target.value;$('#pct').textContent=brightness+'%';dim()}
+ if(e.target.dataset.axis!==undefined){sim[+e.target.dataset.axis]=+e.target.value;paintLevel()}
+ if(e.target.id==='dim'){brightness=+e.target.value;$('#pct').textContent=brightness+'%';dim();saveSettings()}
 });
-draw();setInterval(()=>{if(!document.hidden){tick++;refresh()}},3000);
+addEventListener('hashchange',()=>{page=Math.max(0,pages.findIndex(p=>p.toLowerCase()===location.hash.slice(1)));draw()});
+draw();setInterval(()=>{if(!document.hidden)updateClock()},1000);
+setInterval(()=>{if(!document.hidden){tick++;refresh()}},3000);
 </script></body></html>
