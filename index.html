@@ -33,7 +33,7 @@ button,svg{flex-shrink:0}svg{display:block}i{font-style:normal}.ico{width:1.35em
 .link{display:flex;align-items:center;gap:7px;font-size:14px;color:var(--muted)}.link .ico{color:var(--a)}
 .link.lost,.link.lost .ico{color:var(--bad)}
 .van .link{padding-right:18px;border-right:1px solid var(--line)}.phone .wide,.van .narrow{display:none!important}
-#content{overflow:auto;scrollbar-width:none;padding:0 14px 10px;min-height:0}
+#content{overflow:auto;overscroll-behavior-x:contain;scrollbar-width:none;padding:0 14px 10px;min-height:0}
 #content::-webkit-scrollbar{display:none}.van #content{padding:0 24px 14px}
 .dash,.sub{display:grid;gap:12px;height:100%;min-height:0}
 .dash{grid-template-rows:minmax(275px,1.95fr) minmax(118px,.85fr) minmax(132px,1fr)}
@@ -727,7 +727,7 @@ const radio=(()=>{
   <button id="rx-apply">Show readings</button>
  </div>
  <button id="rx-scan">Scan for Victron</button>
- <small>Leaving Live or locking your phone stops the scan and clears the key.</small>
+ <small>Swipe left for Level. Live scanning continues in this group. Switching to demo pages or hiding PULSE clears the key.</small>
 </section>
 <section class="panel storage">
  ${title('Battery voltage','battery','cyan','<output aria-label="Charge stage" id="rx-stage">—</output>')}
@@ -943,6 +943,7 @@ return {
    main.replaceChildren(root);setup();setTimeout(refreshSupport,600);setTimeout(refreshSupport,2400);
   }
  },
+ editing(){return !!el('key').value},
  leave(){if(run||el('key').value)stop()},
  redrawSky(){el('scene').innerHTML=landscape()}
 };
@@ -1125,10 +1126,10 @@ function settingsPage(){
  return '<div class="settings">'+card('',title('Display','van','cyan')+views()+nightHours()+'<label class="row" for="dim">Brightness <span id="pct">'+brightness+'%</span></label><input id="dim" type="range" min="40" max="100" step="5" value="'+brightness+'"><button class="action" data-act="demo">'+icon('sliders')+'Demo controls</button>')+card('',title('Warnings','sound','cyan')+toggle('Low battery sound','sound',sound)+'<button class="action" data-act="beep">'+icon('sound')+'Test warning sound</button><div class="note" id="feedback" role="status">Plays on this device while the demo is open. Check your volume before testing.</div><div class="note">PULSE · 1.2<br>Overview and climate are simulated. Open Victron for imported readings.<br><button class="vswitch" data-page="7">Victron history →</button></div><button class="action" data-act="reset">Reset demo</button>')+'</div>';
 }
 function draw(){
- if(page!==8)radio.leave();
+ if(!livePages)radio.leave();
  if(page!==6&&levelSource!=='sim')leaveLevel();
  fit();header();
- $('nav').innerHTML=[0,8,6,3,4].map(i=>`<button data-page="${i===3&&page===8?7:i}"  ${(page===1||page===2?0:page===7?3:page)===i?'aria-current="page"':''}>${icon(i===8?'bluetooth':pages[i].toLowerCase())}${i===0&&page===8?'Demo':pages[i]}</button>`).join('');
+ $('nav').innerHTML=[0,8,6,3,4].map(i=>`<button data-page="${i===3&&livePages?7:i}"  ${(page===1||page===2?0:page===7?3:page)===i?'aria-current="page"':''}>${icon(i===8?'bluetooth':pages[i].toLowerCase())}${i===0&&livePages?'Demo':pages[i]}</button>`).join('');
  if(page===8)radio.mount();
  else main.innerHTML=[()=>'<div class="dash">'+batt(true)+solar(true)+plot(0,0,true)+'</div>',batteryPage,solarPage,historyPage,settingsPage,climatePage,levelPage,victronPage][page]();
  main.scrollTop=0;
@@ -1164,6 +1165,54 @@ async function beep(){
  if($('#feedback'))$('#feedback').textContent='Test sent. Check your device volume if you heard no sound.';
  }catch{if($('#feedback'))$('#feedback').textContent='This browser could not play the test sound.'}
 }
+
+// Keep measured and simulated values in separate swipe sequences.
+let livePages=page===8||page===7||page===6;
+const measured=[8,6,7,4], examples=[0,1,2,6,3,5,4];
+function changePage(next){
+ if(next===7||next===8)livePages=true;
+ if([0,1,2,3,5].includes(next))livePages=false;
+ if(next!==7){vDraft=null;vPicking=vDelete=false;vMessage=''}
+ if(next===3&&page!==3){metric=page===2?1:0;range=0}
+ page=next;
+}
+let contact=null, blockClickUntil=0;
+const ignoreSwipe='input,textarea,select,dialog,label,[contenteditable],[role=slider],audio,video';
+main.addEventListener('touchstart',e=>{
+ contact=null;
+ if(e.touches.length!==1||modal.open||e.target.closest(ignoreSwipe)||document.activeElement?.matches(ignoreSwipe))return;
+ const p=e.touches[0];
+ if(p.clientX<24||p.clientX>innerWidth-24)return;
+ contact={x:p.clientX,y:p.clientY,id:p.identifier,at:performance.now(),from:page,scroll:main.scrollTop};
+},{passive:true});
+main.addEventListener('touchmove',e=>{
+ if(!contact)return;
+ const p=e.touches[0];
+ if(e.touches.length!==1||!p||p.identifier!==contact.id){contact=null;return}
+ const dx=Math.abs(p.clientX-contact.x),dy=Math.abs(p.clientY-contact.y);
+ if(dy>10&&dy>dx*.8)contact=null;
+},{passive:true});
+const cancelSwipe=()=>{contact=null};
+main.addEventListener('touchcancel',cancelSwipe);
+addEventListener('pagehide',cancelSwipe);
+main.addEventListener('touchend',e=>{
+ const s=contact;contact=null;
+ if(!s||e.touches.length||modal.open||page!==s.from||performance.now()-s.at>900||Math.abs(main.scrollTop-s.scroll)>8)return;
+ const p=e.changedTouches[0];if(!p||p.identifier!==s.id)return;
+ const dx=p.clientX-s.x,dy=p.clientY-s.y;
+ if(Math.abs(dx)<Math.max(48,Math.min(92,innerWidth*.13))||Math.abs(dx)<1.75*Math.abs(dy))return;
+ if(e.cancelable)e.preventDefault();
+ blockClickUntil=performance.now()+350;
+ const order=livePages?measured:examples,i=order.indexOf(page),dir=dx<0?1:-1;
+ if(i<0||vDraft||vPicking||vDelete||radio.editing())return;
+ changePage(order[(i+dir+order.length)%order.length]);syncUrl();draw();
+ if(!matchMedia('(prefers-reduced-motion: reduce)').matches)
+  main.animate([{transform:'translateX('+dir*34+'px)',opacity:.65},{transform:'translateX(0)',opacity:1}],{duration:175,easing:'ease-out'});
+},{passive:false});
+main.addEventListener('click',e=>{
+ if(e.detail&&performance.now()<blockClickUntil){e.preventDefault();e.stopImmediatePropagation()}
+},true);
+
 function syncUrl(){
  const u=new URL(location.href);u.searchParams.set('view',layout);if(followClock)u.searchParams.delete('scene');else u.searchParams.set('scene',mode);
  u.hash=page?pages[page].toLowerCase():'';
@@ -1176,16 +1225,12 @@ document.addEventListener('click',e=>{
  const d=b.dataset;
  if(d.v)return vAction(d.v);
  if(d.vunit&&vDraft){vDraft.scale=+d.vunit;vMessage='';draw();return}
- if(d.act==='climateDemo'){modal.close();page=5;syncUrl();return draw()}
+ if(d.act==='climateDemo'){modal.close();changePage(5);syncUrl();return draw()}
  if(d.act==='demo')return demo();
  if(d.act==='close')return modal.close();
  if(d.act==='beep')return beep();
- if(d.page!==undefined){
- if(+d.page!==7){vDraft=null;vPicking=vDelete=false;vMessage=''}
- if(+d.page===3&&page!==3){metric=page===2?1:0;range=0}
- page=+d.page;
- }
- if(d.scene){followClock=d.scene==='auto';mode=followClock?automaticPower():d.scene;tick=0;page=0;modal.close();if(mode==='low'&&sound)beep()}
+ if(d.page!==undefined)changePage(+d.page);
+ if(d.scene){followClock=d.scene==='auto';mode=followClock?automaticPower():d.scene;tick=0;changePage(0);modal.close();if(mode==='low'&&sound)beep()}
  if(d.layout||d.act==='phone'){layout=d.layout||'phone';modal.close()}
  if(d.range!==undefined)range=+d.range;
  if(d.metric!==undefined)metric=+d.metric;
@@ -1198,7 +1243,7 @@ document.addEventListener('click',e=>{
  if(d.act==='zero'&&raw){zero=[...raw];calibrated=true}
  if(d.act==='clearzero'){zero=[0,0];calibrated=false}
  if(d.act==='sound'){sound=!sound;saveSettings()}
- if(d.act==='reset'){Object.assign(prefs,defaults);night=afterDark(new Date());followClock=true;mode=automaticPower();page=tick=0;layout='auto';brightness=100;sound=false;saveSettings();
+ if(d.act==='reset'){Object.assign(prefs,defaults);night=afterDark(new Date());followClock=true;mode=automaticPower();changePage(0);tick=0;layout='auto';brightness=100;sound=false;saveSettings();
   sim=[1.6,-1.2];zero=[0,0];calibrated=false;climatePreset=zone=climateMetric=metric=range=0}
  if(d.page!==undefined||d.scene||d.layout||['reset','phone'].includes(d.act))syncUrl();
  draw();
@@ -1207,7 +1252,7 @@ document.addEventListener('input',e=>{
  if(e.target.dataset.axis!==undefined){sim[+e.target.dataset.axis]=+e.target.value;paintLevel()}
  if(e.target.id==='dim'){brightness=+e.target.value;$('#pct').textContent=brightness+'%';dim();saveSettings()}
 });
-addEventListener('hashchange',()=>{page=Math.max(0,pages.findIndex(p=>p.toLowerCase()===location.hash.slice(1)));draw()});
+addEventListener('hashchange',()=>{changePage(Math.max(0,pages.findIndex(p=>p.toLowerCase()===location.hash.slice(1))));draw()});
 draw();setInterval(()=>{if(!document.hidden)updateClock()},1000);
 setInterval(()=>{if(!document.hidden){tick++;refresh()}},3000);
 </script></body></html>
