@@ -2,6 +2,7 @@
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; connect-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#04090f">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -257,6 +258,51 @@ h2{font-size:21px;letter-spacing:-.035em}.options{display:grid;gap:7px}
 .phone .actions .link{min-width:32px}
 @media(max-width:351px){.phone .actions .link{min-width:21px}}
 
+/* Real SmartSolar data has its own view and never uses demo values. */
+.power{display:grid;gap:11px;min-height:100%;grid-template-rows:auto minmax(216px,1.38fr) minmax(130px,1fr);grid-template-columns:minmax(0,1fr)}
+.power .panel{display:flex;flex-direction:column;justify-content:space-between;gap:9px}
+.power .receiver{background:linear-gradient(122deg,#0e212f,#08121d)}
+.power .row{gap:6px}
+.power .receiver strong{font-size:16px;letter-spacing:-.02em;color:var(--a)}
+.power .receiver strong.good,.power .on{color:var(--mint)}
+.power .receiver strong.warn,.power .off{color:var(--sun)}
+.power small{font-size:12px;line-height:1.35}
+.power .receiver p{font-size:13px;line-height:1.4;color:#b2c5d6}
+.power #rx-signal{white-space:nowrap}
+.power #rx-checks{display:flex;flex-wrap:wrap;gap:10px;font-size:12px}
+.power:not(:has(.warn)) #rx-checks{display:none}
+.power .receiver button,.power input{display:block;width:100%;height:44px;padding:0 12px;text-align:center;background:var(--a);color:#071821;border-radius:13px;font-weight:650;font-size:15px}
+.power .receiver button.stop{color:#b3c7d8;background:#132232;border:1px solid #ffffff19;font-size:14px}
+.power input{font:16px -apple-system,BlinkMacSystemFont,sans-serif;text-align:left;background:#050c13;color:white;border:1px solid #3a556c;margin:8px 0}
+.power label{font-size:14px;color:#d7ebfa}
+.power .storage{background:radial-gradient(ellipse at 85% 25%,#00484e66,transparent 65%),var(--panel)}
+.power output{display:block;letter-spacing:-.04em;font-size:clamp(36px,11vw,53px);font-weight:560;line-height:1.05}
+#rx-v{color:var(--mint)}
+#rx-pv{color:var(--sun)}
+.power .metrics output{font-size:clamp(18px,5.5vw,24px);margin-top:5px}
+.power .metrics{padding:9px 0 2px}
+.power .trace{height:clamp(46px,8dvh,78px);width:100%;background:repeating-linear-gradient(0deg,#aaf4ff14 0 1px,transparent 1px 33.33%)}
+.power .tracebox{position:relative}
+.power .trendCaption{font-size:11px;color:#a5bccc;line-height:17px}
+.van .power .trendCaption{text-align:right}
+.power .tracebox small{position:absolute;inset:0;display:grid;place-items:center}
+.power [hidden]{display:none!important}
+.power #rx-yield{display:inline;margin-left:5px;font-size:17px;letter-spacing:-.02em;color:#fff}
+.power .solar small{font-size:14px}
+.power #rx-stage{font-size:15px;padding:5px 10px;color:var(--a);border:1px solid #45d9ef35;border-radius:30px;background:#0a1f2d;letter-spacing:0}
+.power .sky{display:contents}
+.power #rx-info:empty{display:none}
+.van .power{grid-template-columns:435px 1fr;grid-template-rows:225px 196px;gap:16px}
+.van .power .receiver{grid-row:1/3;justify-content:center;gap:16px;overflow:auto}
+.van .power .receiver strong{font-size:21px}
+.van .power .receiver p{font-size:16px}
+.van .power .receiver small{font-size:14px}
+.van .power .storage{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr auto;align-items:center}
+.van .power .storage .title,.van .power .metrics{grid-column:1/3}
+.van .power .metrics output{font-size:25px}
+.van .power .trace{height:52px}
+.van .power #rx-stage{font-size:18px}
+.van .power .solar small,.van .power #rx-yield{font-size:19px}
 </style>
 </head>
 <body>
@@ -323,7 +369,7 @@ function updateClock(){
  if(dark!==night){
   night=dark;if(followClock)mode=automaticPower();
   if(page===0||page===1||page===2||page===3)draw();
-  else{header();dim()}
+  else{header();dim();if(page===8)radio.redrawSky()}
  }
  const clock=$('#clock');if(clock)clock.textContent=timeText(now);
  if($('#schedule'))$('#schedule').textContent=night?'Dimmed automatically':'Automatic dimming';
@@ -659,7 +705,7 @@ function vAction(key){
  draw();
 }
 
-const pages=['Overview','Battery','Solar','History','Settings','Climate','Level','Victron'];
+const pages=['Overview','Battery','Solar','History','Settings','Climate','Level','Victron','Live'];
 const query=new URLSearchParams(location.search);
 let night=afterDark(new Date());
 let followClock=!['charge','full','low','lost'].includes(query.get('scene'));
@@ -667,6 +713,241 @@ let mode=followClock?automaticPower():query.get('scene');
 let layout=['phone','van'].includes(query.get('view'))?query.get('view'):'auto';
 let page=Math.max(0,pages.findIndex(p=>p.toLowerCase()===location.hash.slice(1))),range=0,metric=0,tick=0,van=false,brightness=prefs.brightness,sound=prefs.sound,ctx;
 const modal=$('dialog'), main=$('#content');
+// Read-only SmartSolar receiver. Never store keys or use demo data in this view.
+const radio=(()=>{
+ const root=document.createElement('div');
+ root.className='power';
+ root.innerHTML=`
+<section class="panel receiver" aria-label="Live Bluetooth">
+ <div class="row"><strong id="rx-status" role="status"></strong><small id="rx-signal"></small></div>
+ <p id="rx-info"></p><div id="rx-checks"></div>
+ <div hidden id="rx-keybox">
+  <label for="rx-key">Instant Readout key</label>
+  <input id="rx-key" type="password" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" maxlength="72" placeholder="32-character advertisement key">
+  <button id="rx-apply">Show readings</button>
+ </div>
+ <button id="rx-scan">Scan for Victron</button>
+ <small>Leaving Live or locking your phone stops the scan and clears the key.</small>
+</section>
+<section class="panel storage">
+ ${title('Battery voltage','battery','cyan','<output aria-label="Charge stage" id="rx-stage">—</output>')}
+ <output id="rx-v">—</output>
+ <div class="tracebox">
+  <div class="trendCaption" id="rx-range" hidden></div>
+  <svg class="trace" viewBox="0 0 320 60" preserveAspectRatio="none" role="img" aria-label="Battery voltage over the last minute">
+   <defs><linearGradient id="rx-gradient" x2="0" y2="1"><stop stop-color="#4defc6" stop-opacity=".24"/><stop offset="1" stop-color="#4defc6" stop-opacity="0"/></linearGradient></defs>
+   <path fill="url(#rx-gradient)" id="rx-fill"/><path id="rx-line" stroke="#5df2ce" stroke-width="2" fill="none" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+  </svg>
+  <small id="rx-wait">Waiting for live voltage</small>
+ </div>
+ <div class="metrics"><div><small>Charger current</small><output id="rx-amps">—</output></div><div><small>Load output</small><output id="rx-load">—</output></div></div>
+</section>
+<section class="panel solar">
+ <div class="sky" id="rx-scene">${landscape()}</div>
+ ${title('Solar input','solar','sun')}
+ <output id="rx-pv">—</output>
+ <small>Today <output id="rx-yield">—</output></small>
+</section>
+`;
+const points=[];
+function trace(value){
+ const t=Date.now();
+ if(value===null)points.length=0;
+ else points.push([t,value]);
+ while(points.length>1&&(t-points[0][0]>60000||points.length>120))points.shift();
+ const ready=points.length>1;
+ el('wait').textContent=points.length?'Collecting readings…':'Waiting for live voltage';
+ el('wait').hidden=ready;
+ el('range').hidden=!ready;
+ el('range').textContent='';
+ el('line').parentNode.setAttribute('aria-label','Battery voltage trend');
+ if(!ready){el('line').setAttribute('d','');el('fill').setAttribute('d','');return}
+ const vs=points.map(p=>p[1]),low=Math.min(...vs),high=Math.max(...vs);
+ el('range').textContent='Last minute · '+(low===high?'steady':low.toFixed(2)+'–'+high.toFixed(2)+' V');
+ const mid=(low+high)/2,span=Math.max(.1,high-low);
+ const x=at=>(320-320*(t-at)/60000).toFixed(1);
+ const d=points.map(([at,v],i)=>(i?'L':'M')+x(at)+' '+(30-(v-mid)*48/span).toFixed(2)).join(' ');
+ el('line').setAttribute('d',d);
+ el('fill').setAttribute('d',d+' L320 60 L'+x(points[0][0])+' 60Z');
+ el('line').parentNode.setAttribute('aria-label','Last minute, '+low.toFixed(2)+' to '+high.toFixed(2)+' volts');
+}
+
+
+const el=id=>root.querySelector('#rx-'+id), fields=['v','pv','amps','yield','stage','load'];
+const stages={0:'Off',2:'Fault',3:'Bulk',4:'Absorption',5:'Float',6:'Storage',7:'Equalise',247:'Equalise',252:'External'};
+let run=null,extensionReady=false,checking=true;
+function checkSupport(){
+ let bt,denied=false;
+ try{bt=navigator.bluetooth}catch{denied=true}
+ const scan=typeof bt?.requestLEScan==='function';
+ const listener=typeof bt?.addEventListener==='function'&&typeof bt?.removeEventListener==='function';
+ const handler=bt && 'onadvertisementreceived' in bt;
+ const available=!!(listener||handler);
+ const checks=[['Web Bluetooth',!!bt],['Scan',scan],['Events',available]];
+ el('checks').innerHTML=checks.map(([label,ok])=>'<span class="'+(ok?'on':'off')+'">'+label+' '+(ok?'✓':'×')+'</span>').join('');
+ if(!bt && (denied||extensionReady||window.beacioIOS))return {error:['Bluetooth access missing','Safari sees beacio but this tab has no Bluetooth access. Open the page menu → beacio, allow this site and reload.']};
+ if(!bt)return {error:['Web Bluetooth missing','Open PULSE in Safari. In the page menu, enable beacio for this site and reload.']};
+ if(!scan)return {error:['Broadcast scan missing','Web Bluetooth is present, but this tab lacks requestLEScan. Check for a beacio update and reopen this page in a fresh Safari tab.']};
+ if(!available)return {error:['Scan events missing','This tab offers scanning but no way to receive broadcasts. Update beacio and reopen this page in Safari.']};
+ return {bt,listener};
+}
+function refreshSupport(){
+ if(run||page!==8)return;
+ const support=checkSupport();
+ if(!checking)return;
+ if(support.error)state(...support.error,'warn');
+ else state('Ready to scan','SmartSolar 75/15 · Keep this page open near the van.','good');
+}
+function setup(){
+ if(run)return;
+ checking=true;
+ refreshSupport();
+}
+window.addEventListener('beacio:extension:ready',()=>{extensionReady=true;setup()});
+window.addEventListener('pageshow',setup);
+window.addEventListener('focus',refreshSupport);
+
+function state(title,info,kind=''){
+ el('status').textContent=title;el('status').className=kind;el('info').textContent=info;
+}
+function clearReadings(){trace(null);for(const id of fields)el(id).textContent='—'}
+function stop(title='Stopped',info='Key cleared. Scan again when ready.',kind=''){
+ const r=run;run=null;
+ if(r){
+  clearInterval(r.timer);r.key=null;r.first=null;
+  try{r.detach?.()}catch{}
+  try{r.scan?.stop()}catch{}
+ }
+ el('key').value='';el('keybox').hidden=true;el('signal').textContent='';
+ el('scan').textContent='Scan for Victron';el('scan').className='';
+ clearReadings();state(title,info,kind);
+}
+async function start(){
+ if(page!==8||document.hidden)return;
+ if(run)return stop();
+ const {bt,listener,error}=checkSupport();
+ if(error){checking=true;return stop(...error,'warn')}
+ checking=false;
+ const r=run={bt,start:Date.now(),count:0,seen:0,company:0,packets:new Map(),valid:0};
+ state('Waiting for permission','Allow the Bluetooth scan in Safari.');
+ el('scan').textContent='Stop scan';el('scan').className='stop';
+ try{
+  if(listener){
+   bt.addEventListener('advertisementreceived',receive);
+   r.detach=()=>bt.removeEventListener('advertisementreceived',receive);
+  }else{
+   const previous=bt.onadvertisementreceived;
+   bt.onadvertisementreceived=receive;
+   r.detach=()=>{if(bt.onadvertisementreceived===receive)bt.onadvertisementreceived=previous};
+  }
+  const scan=await bt.requestLEScan({acceptAllAdvertisements:true,keepRepeatedDevices:true});
+  if(run!==r){scan.stop();return}
+  r.scan=scan;r.start=Date.now();
+  if(!r.count)state('Listening…','Stay within Bluetooth range. Leave VictronConnect on its device list.');
+  r.timer=setInterval(()=>check(r),1000);
+ }catch(e){
+  if(run!==r)return;
+  const name=e?.name||'Error';
+  if(name==='NotAllowedError'||name==='SecurityError')return stop('Scan permission blocked','Open the Safari page menu → beacio and allow this site. Check Bluetooth permission for beacio in iPhone Settings. Reload and try again.','warn');
+  stop('Scan failed','The browser returned '+name+'. Check Bluetooth and beacio permissions, then reload.','warn');
+ }
+}
+function check(r){
+ if(run!==r)return;
+ const now=Date.now();
+ if(r.last&&now-r.last>15000)return stop('Signal lost','No fresh solar broadcast for 15 seconds. Readings and key cleared.','warn');
+ if(r.valid&&now-r.valid>15000)return stop('Readings expired','No fresh reading from your charger. Scan again.','warn');
+ if(!r.count&&now-r.start>30000)return stop('No solar signal',r.company?'Victron detected. Check SmartSolar Instant Readout and disconnect from its settings.':r.seen?'Bluetooth detected, but no Victron data. Check range and Instant Readout.':'No broadcasts reached PULSE. Check permissions, Bluetooth and range.','warn');
+ if(r.count===1&&now-r.last>7000)el('signal').textContent='1 update only';
+}
+function solarFrame(map){
+ const raw=map?.get?.(0x02e1);
+ if(!raw)return;
+ const bytes=ArrayBuffer.isView(raw)?new Uint8Array(raw.buffer,raw.byteOffset,raw.byteLength):new Uint8Array(raw);
+ const a=bytes[0]===0xe1&&bytes[1]===2?bytes.subarray(2):bytes;
+ if(a.length>=18&&a[0]===0x10&&a[4]===1)return a.slice();
+}
+async function receive(event){
+ const r=run;if(!r||document.hidden)return;
+ if(event.timeStamp>0 && performance.now()-event.timeStamp>15000)return;
+ r.seen++;
+ if(event.manufacturerData?.get?.(0x02e1))r.company++;
+ const a=solarFrame(event.manufacturerData);if(!a)return;
+ const id=event.device?.id||[a[1],a[2],a[7]].join('-');
+ if(r.lock&&r.lock!==id)return;
+ const counter=a[5]+256*a[6];
+ if(r.packets.get(id)===counter)return;
+ r.packets.set(id,counter);r.last=Date.now();r.count++;
+ el('signal').textContent=r.count+(r.count===1?' update':' updates');
+ if(!r.key){
+  if(r.count===1){
+   el('keybox').hidden=false;
+   state('Solar signal found','Paste your VictronConnect key here only. PULSE keeps it in memory for this session.','good');
+  }
+  return;
+ }
+ if(a[7]!==r.first){if(!r.valid)state('Check the key','The signal does not match this key. Stop and check the Instant Readout details.','warn');return}
+ const key=r.key;
+ try{
+  const data=await decode(a,key);
+  if(run!==r||r.key!==key||r.packets.get(id)!==counter||(r.lock&&r.lock!==id))return;
+  if(!data){
+   if(!r.valid)state('Cannot verify data','Check your SmartSolar key. No readings will be shown.','warn');
+   return;
+  }
+  if(r.candidate!==id){r.candidate=id;r.good=0}
+  if(++r.good<2)return state('Checking signal','Waiting for another reading from this charger.');
+  r.lock=id;r.valid=Date.now();el('keybox').hidden=true;
+  fields.forEach((k,i)=>el(k).textContent=data.values[i]);
+  trace(parseFloat(data.values[0]));
+  const stamp=new Date().toLocaleTimeString('en-GB');
+  state(data.error?'Controller error '+data.error:'Live readings','SmartSolar 75/15 · Updated '+stamp,data.error?'warn':'good');
+ }catch{if(run===r)stop('Readout unavailable','Unable to process this broadcast on this browser.','warn')}
+}
+// Victron Instant Readout solar charger record 0x01, manufacturer ID removed.
+// Use only the owner's supplied key with the browser's standard Web Crypto API.
+async function decode(a,key){
+ const counter=new Uint8Array(16);counter.set(a.subarray(5,7));
+ const d=new DataView(await crypto.subtle.decrypt({name:'AES-CTR',counter,length:64},key,a.subarray(8,20)));
+ const s=d.getUint8(0),err=d.getUint8(1),v=d.getInt16(2,true),i=d.getInt16(4,true);
+ const y=d.getUint16(6,true),pv=d.getUint16(8,true),load=d.byteLength>=12?d.getUint16(10,true)&511:511;
+ // Plausibility checks for a 12/24 V 75/15. Broadcasts are not authenticated.
+ if(v<400||v>3600||(i!==32767&&Math.abs(i)>250)||(pv!==65535&&pv>1200)||s===255)return null;
+ return {error:err===255?0:err,values:[(v/100).toFixed(2)+' V',pv===65535?'—':pv+' W',
+ i===32767?'—':(i/10).toFixed(1)+' A',y===65535?'—':(y*10)+' Wh',stages[s]||'State '+s,load===511?'—':(load/10).toFixed(1)+' A']};
+}
+async function apply(){
+ const r=run;if(!r||!r.count)return;
+ const str=el('key').value.replace(/[\s:-]/g,'');el('key').value='';
+ if(!/^[0-9a-f]{32}$/i.test(str))return state('Check the key','Enter the 32 hexadecimal characters from Instant Readout details.','warn');
+ const bytes=Uint8Array.from(str.match(/../g),p=>parseInt(p,16));
+ try{
+  const key=await crypto.subtle.importKey('raw',bytes,'AES-CTR',false,['decrypt']);
+  if(run!==r)return;
+  r.key=key;r.first=bytes[0];r.good=0;
+  el('keybox').hidden=true;el('scan').textContent='Stop and clear key';
+  main.scrollTop=0;
+  state('Checking key','Waiting for fresh SmartSolar readings.');
+ }catch{if(run===r)stop('Key unavailable','Open this HTTPS page in Safari and try again.','warn')}
+ finally{bytes.fill(0)}
+}
+el('scan').onclick=start;el('apply').onclick=apply;
+el('key').onkeydown=e=>{if(e.key==='Enter')apply()};
+function pause(){if(run)stop('Paused','Page hidden. Scan again to resume. The key was cleared.')}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+window.addEventListener('pagehide',pause);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshSupport()});
+return {
+ mount(){
+  if(root.parentNode!==main){
+   main.replaceChildren(root);setup();setTimeout(refreshSupport,600);setTimeout(refreshSupport,2400);
+  }
+ },
+ leave(){if(run||el('key').value)stop()},
+ redrawSky(){el('scene').innerHTML=landscape()}
+};
+})();
+
 const sample=()=>modes[mode];
 const lost=()=>mode==='lost';
 function fit(){
@@ -680,6 +961,12 @@ function fit(){
 }
 addEventListener('resize',fit);
 function header(){
+ if(page===8){
+  $('.head').innerHTML=`<div class="brand"><svg viewBox="0 0 48 32" fill="none"><path pathLength="100" d="M2 17H12L19 3 26 29 33 11 37 17H46" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.5"/></svg>PULSE</div>
+   <div class="actions"><span class="flex cyan">${icon('bluetooth')}<span class="wide">SmartSolar 75/15</span></span>
+   <span class="clock">${night?icon('moon','cyan'):''}<time id="clock">${timeText(new Date())}</time></span></div>`;
+  return;
+ }
  const problem=page!==7&&(lost()||mode==='low');
  $('.head').innerHTML=`<div class="brand"><svg viewBox="0 0 48 32" fill="none"><path pathLength="100" d="M2 17H12L19 3 26 29 33 11 37 17H46" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.5"/></svg>PULSE</div>
  ${page===7?'<span class="wide vhead">VictronConnect · CSV</span>':''}<button style="${page===7?'display:none':''}" class="flex quick wide" data-page="5" aria-label="Simulated climate"><span class="flex">${icon('climate','sun')}${environment(0)[0].toFixed(1)}°C</span><span class="flex">${icon('drop','cyan')}${environment(0)[1]}%</span></button>
@@ -838,17 +1125,19 @@ function settingsPage(){
  return '<div class="settings">'+card('',title('Display','van','cyan')+views()+nightHours()+'<label class="row" for="dim">Brightness <span id="pct">'+brightness+'%</span></label><input id="dim" type="range" min="40" max="100" step="5" value="'+brightness+'"><button class="action" data-act="demo">'+icon('sliders')+'Demo controls</button>')+card('',title('Warnings','sound','cyan')+toggle('Low battery sound','sound',sound)+'<button class="action" data-act="beep">'+icon('sound')+'Test warning sound</button><div class="note" id="feedback" role="status">Plays on this device while the demo is open. Check your volume before testing.</div><div class="note">PULSE · 1.2<br>Overview and climate are simulated. Open Victron for imported readings.<br><button class="vswitch" data-page="7">Victron history →</button></div><button class="action" data-act="reset">Reset demo</button>')+'</div>';
 }
 function draw(){
+ if(page!==8)radio.leave();
  if(page!==6&&levelSource!=='sim')leaveLevel();
  fit();header();
- $('nav').innerHTML=[0,5,6,3,4].map(i=>`<button data-page="${i}" ${(page===1||page===2?0:page===7?3:page)===i?'aria-current="page"':''}>${icon(pages[i].toLowerCase())}${pages[i]}</button>`).join('');
- main.innerHTML=[()=>'<div class="dash">'+batt(true)+solar(true)+plot(0,0,true)+'</div>',batteryPage,solarPage,historyPage,settingsPage,climatePage,levelPage,victronPage][page]();
+ $('nav').innerHTML=[0,8,6,3,4].map(i=>`<button data-page="${i===3&&page===8?7:i}"  ${(page===1||page===2?0:page===7?3:page)===i?'aria-current="page"':''}>${icon(i===8?'bluetooth':pages[i].toLowerCase())}${i===0&&page===8?'Demo':pages[i]}</button>`).join('');
+ if(page===8)radio.mount();
+ else main.innerHTML=[()=>'<div class="dash">'+batt(true)+solar(true)+plot(0,0,true)+'</div>',batteryPage,solarPage,historyPage,settingsPage,climatePage,levelPage,victronPage][page]();
  main.scrollTop=0;
  main.firstElementChild.classList.add('enter');
  dim();refresh();paintLevel();
 }
 function dim(){$('#unit').dataset.dark=String(night);$('#shade').style.opacity=1-brightness/100*(night ? .76 : 1)}
 function refresh(){
- if(page===7)return;
+ if(page===7||page===8)return;
  const d=sample();
  if(lost())return;
  const wave=Math.sin(tick*.57)*.65+Math.sin(tick*.23)*.35;
@@ -863,7 +1152,7 @@ function demo(){
  modal.innerHTML=`<div class="sheet"><div class="row"><h2 id="heading">Demo controls</h2><button class="iconbtn" aria-label="Close" data-act="close">${icon('x')}</button></div>
  ${views()}<p>Auto switches to the van screen in landscape. Choose a simulated condition below.</p>
  <div class="options">${[['auto',['Follow clock','history','cyan',null,null]],...Object.entries(modes).filter(([k])=>k!=='night')].map(([key,[name,ic,cls,p,v,w]])=>`<button class="flex option" data-scene="${key}" aria-pressed="${key===(followClock?'auto':mode)}">${icon(ic,cls)}<span>${name}<small> ${key==='auto'?'Automatic day and night readings':v?p+'% · '+v.toFixed(2)+' V · '+w+' W':'Hide stale readings'}</small></span>${icon(key===(followClock?'auto':mode)?'check':'arrow',key===(followClock?'auto':mode)?'cyan':'muted')}</button>`).join('')}</div>
- <p>Preview only · No connection to your van.</p></div>`;
+ <button class="action" data-act="climateDemo">Climate demo</button><p>For real readings, open Live in the bottom menu.</p></div>`;
  modal.showModal();
 }
 async function beep(){
@@ -881,11 +1170,13 @@ function syncUrl(){
  try{history.replaceState(null,'',u)}catch{}
 }
 document.addEventListener('click',e=>{
+ if(e.target.closest('.power'))return;
  const b=e.target.closest('button');
  if(!b){if(e.target===modal)modal.close();return}
  const d=b.dataset;
  if(d.v)return vAction(d.v);
  if(d.vunit&&vDraft){vDraft.scale=+d.vunit;vMessage='';draw();return}
+ if(d.act==='climateDemo'){modal.close();page=5;syncUrl();return draw()}
  if(d.act==='demo')return demo();
  if(d.act==='close')return modal.close();
  if(d.act==='beep')return beep();
