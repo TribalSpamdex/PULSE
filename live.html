@@ -28,7 +28,10 @@ input{background:#030b12;border:1px solid #335265;color:white;padding:10px;margi
 label,summary{cursor:pointer;font-size:15px;font-weight:600}
 #status{color:var(--ice);font-weight:650;font-size:18px}
 #status.good{color:var(--mint)}#status.warn{color:#ffcd80}
-#info{margin:7px 0 14px}
+#info{margin:7px 0 12px}
+#checks{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}
+#checks span{font-size:12px;line-height:1.3;padding:6px 9px;background:#ffffff08;border:1px solid var(--line);border-radius:10px}
+#checks .on{color:var(--mint)}#checks .off{color:#ffcd80}
 #signal{color:var(--muted);font-size:12px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);padding:0;overflow:hidden}
 .grid div{background:#0c1722;min-width:0;padding:16px}
@@ -41,11 +44,12 @@ footer{font-size:12px;text-align:center;padding:0 8px}
 </style>
 <main>
 <header><b><svg viewBox="0 0 48 32" fill="none" aria-hidden="true"><path d="M2 17H12L19 3 26 29 33 11 37 17H46" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.5"/></svg>PULSE</b><a href="./">Dashboard demo</a></header>
-<small>Bluetooth · Live test</small>
+<small>Bluetooth · Live test 2</small>
 <h1>Victron SmartSolar 75/15</h1>
 <section>
 <div class="row"><div role="status" id="status">Ready to scan</div><div id="signal"></div></div>
 <p id="info">Open in Safari with beacio enabled. Stay near the van and keep this page visible. You can check reception without a key.</p>
+<p id="checks" aria-label="Browser checks"></p>
 <button id="scan">Scan for Victron</button>
 <div hidden id="keybox">
 <label for="key">Instant Readout key</label>
@@ -77,7 +81,38 @@ footer{font-size:12px;text-align:center;padding:0 8px}
 'use strict';
 const el=id=>document.getElementById(id), fields=['v','pv','amps','yield','stage','load'];
 const stages={0:'Off',2:'Fault',3:'Bulk',4:'Absorption',5:'Float',6:'Storage',7:'Equalise',247:'Equalise',252:'External'};
-let run=null;
+let run=null,extensionReady=false,checking=true;
+function checkSupport(){
+ let bt,denied=false;
+ try{bt=navigator.bluetooth}catch{denied=true}
+ const scan=typeof bt?.requestLEScan==='function';
+ const listener=typeof bt?.addEventListener==='function'&&typeof bt?.removeEventListener==='function';
+ const handler=bt && 'onadvertisementreceived' in bt;
+ const available=!!(listener||handler);
+ const checks=[['Web Bluetooth',!!bt],['Scan',scan],['Events',available]];
+ el('checks').innerHTML=checks.map(([label,ok])=>'<span class="'+(ok?'on':'off')+'">'+label+' '+(ok?'✓':'×')+'</span>').join('');
+ if(!bt && (denied||extensionReady||window.beacioIOS))return {error:['Bluetooth access missing','Safari sees beacio but this tab has no Bluetooth access. Open the page menu → beacio, allow this site and reload.']};
+ if(!bt)return {error:['Web Bluetooth missing','Tap the page menu beside the address → Manage Extensions. Turn on beacio and tap Done. Open the menu again → beacio. Allow access to this site and reload.']};
+ if(!scan)return {error:['Broadcast scan missing','Web Bluetooth is present, but this tab lacks requestLEScan. Check for a beacio update and reopen this page in a fresh Safari tab.']};
+ if(!available)return {error:['Scan events missing','This tab offers scanning but no way to receive broadcasts. Update beacio and reopen this page in Safari.']};
+ return {bt,listener};
+}
+function refreshSupport(){
+ if(run)return;
+ const support=checkSupport();
+ if(!checking)return;
+ if(support.error)state(...support.error,'warn');
+ else state('Ready to scan','The browser has the scan controls. Tap below near the van to check reception without a key.','good');
+}
+function setup(){
+ if(run)return;
+ checking=true;
+ refreshSupport();
+}
+window.addEventListener('beacio:extension:ready',()=>{extensionReady=true;setup()});
+window.addEventListener('pageshow',setup);
+window.addEventListener('focus',refreshSupport);
+
 function state(title,info,kind=''){
  el('status').textContent=title;el('status').className=kind;el('info').textContent=info;
 }
@@ -86,7 +121,7 @@ function stop(title='Stopped',info='Key cleared. Scan again when ready.',kind=''
  const r=run;run=null;
  if(r){
   clearInterval(r.timer);r.key=null;r.first=null;
-  r.bt.removeEventListener('advertisementreceived',receive);
+  try{r.detach?.()}catch{}
   try{r.scan?.stop()}catch{}
  }
  el('key').value='';el('keybox').hidden=true;el('signal').textContent='';
@@ -95,20 +130,31 @@ function stop(title='Stopped',info='Key cleared. Scan again when ready.',kind=''
 }
 async function start(){
  if(run)return stop();
- const bt=navigator.bluetooth;
- if(!bt?.requestLEScan||!bt.addEventListener)return stop('Scan unavailable','Use a regular Safari tab with beacio enabled for this site. Reload after granting permission.','warn');
+ const {bt,listener,error}=checkSupport();
+ if(error){checking=true;return stop(...error,'warn')}
+ checking=false;
  const r=run={bt,start:Date.now(),count:0,seen:0,company:0,packets:new Map(),valid:0};
  state('Waiting for permission','Allow the Bluetooth scan in Safari.');
  el('scan').textContent='Stop scan';el('scan').className='stop';
- bt.addEventListener('advertisementreceived',receive);
  try{
+  if(listener){
+   bt.addEventListener('advertisementreceived',receive);
+   r.detach=()=>bt.removeEventListener('advertisementreceived',receive);
+  }else{
+   const previous=bt.onadvertisementreceived;
+   bt.onadvertisementreceived=receive;
+   r.detach=()=>{if(bt.onadvertisementreceived===receive)bt.onadvertisementreceived=previous};
+  }
   const scan=await bt.requestLEScan({acceptAllAdvertisements:true,keepRepeatedDevices:true});
   if(run!==r){scan.stop();return}
   r.scan=scan;r.start=Date.now();
   if(!r.count)state('Listening…','Stay within Bluetooth range. Leave VictronConnect on its device list.');
   r.timer=setInterval(()=>check(r),1000);
  }catch(e){
-  if(run===r)stop('Scan failed',e.name==='NotAllowedError'?'Allow Bluetooth scanning for this site and try again.':'Check Bluetooth and beacio permissions, then reload. '+e.name,'warn');
+  if(run!==r)return;
+  const name=e?.name||'Error';
+  if(name==='NotAllowedError'||name==='SecurityError')return stop('Scan permission blocked','Open the Safari page menu → beacio and allow this site. Check Bluetooth permission for beacio in iPhone Settings. Reload and try again.','warn');
+  stop('Scan failed','The browser returned '+name+'. Check Bluetooth and beacio permissions, then reload.','warn');
  }
 }
 function check(r){
@@ -193,5 +239,9 @@ el('key').onkeydown=e=>{if(e.key==='Enter')apply()};
 function pause(){if(run)stop('Paused','Page hidden. Scan again to resume. The key was cleared.')}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
 window.addEventListener('pagehide',pause);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshSupport()});
+setup();
+setTimeout(refreshSupport,600);
+setTimeout(refreshSupport,2400);
 </script>
 </html>
