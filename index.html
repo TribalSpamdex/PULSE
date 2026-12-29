@@ -527,8 +527,9 @@ function norm(v){return String(v).toLowerCase().replace(/[^a-z0-9]/g,'')}
 function suggest(labels){
  const names=labels.map(norm);
  const find=re=>names.findIndex(s=>re.test(s));
+ const date=find(/^(?:date|datum)$/);
  return {
- day:find(/^(?:day|date|daynumber|daysago|dayindex|dayoffset|days|daysequence|datum|ageindays)$/),
+ day:date>=0?date:find(/^(?:day|date|daynumber|daysago|dayindex|dayoffset|days|daysequence|datum|ageindays)$/),
  wh:find(/^(?:(?:pv|solar|daily|totaldaily|solarenergy|solarpanel|pvenergy)?(?:daily)?(?:yield|energy|energyyield|energyharvested|energyproduced)(?:perday)?(?:k?wh)?|k?wh)$/),
  min:find(/^(?!.*(?:pv|solar))(?=.*min)(?=.*(?:bat|voltage|vmin|minv))/),
  max:find(/^(?!.*(?:pv|solar|power|pmax))(?=.*max)(?=.*(?:bat|voltage|vmax|maxv))/)
