@@ -1209,6 +1209,63 @@ function syncUrl(){
  u.hash=page?pages[page].toLowerCase():'';
  try{history.replaceState(null,'',u)}catch{}
 }
+// Level and Settings belong to both routes. Return to the route the user came from.
+const dashboardRoute=[0,1,2,6,3,5,4]; // Overview, Battery, Solar, Level, History, Climate, Settings
+const victronRoute=[8,6,7,4]; // SmartSolar preview, Level, Victron history, Settings
+let route=[7,8].includes(page)?victronRoute:dashboardRoute;
+function changePage(next){
+ if(next===7||next===8)route=victronRoute;
+ else if(next!==6&&next!==4)route=dashboardRoute;
+ if(next!==7){vDraft=null;vPicking=vDelete=false;vMessage=''}
+ if(next===3&&page!==3){metric=page===2?1:0;range=0}
+ page=next;
+}
+
+// Listen on the permanent container, including the tappable cards and their SVGs.
+let swipe=null,ignoreClickUntil=0;
+function cancelSwipe(){swipe=null}
+function swipeBlocked(){return modal.open||capture||vBusy||vDraft||vPicking||vDelete}
+document.addEventListener('touchstart',e=>{
+ cancelSwipe();
+ ignoreClickUntil=0;
+ if(e.touches.length!==1||swipeBlocked()||!main.contains(e.target))return;
+ if(e.target.closest('input,select,textarea,label,[contenteditable],[role="slider"]'))return;
+ const p=e.touches[0];
+ if(p.clientX<24||p.clientX>innerWidth-24)return; // Safari back/forward
+ swipe={id:p.identifier,x:p.clientX,y:p.clientY,from:page,top:main.scrollTop,at:performance.now()};
+},{capture:true,passive:true});
+main.addEventListener('touchmove',e=>{
+ if(!swipe)return;
+ const p=e.touches[0];
+ if(e.touches.length!==1||p.identifier!==swipe.id)return cancelSwipe();
+ const dx=Math.abs(p.clientX-swipe.x),dy=Math.abs(p.clientY-swipe.y);
+ if(dy>10&&dy>dx*.8)return cancelSwipe();
+ if(dx>10&&dx>dy*1.6&&e.cancelable)e.preventDefault();
+},{passive:false});
+main.addEventListener('touchcancel',cancelSwipe);
+addEventListener('pagehide',cancelSwipe);
+main.addEventListener('touchend',e=>{
+ const s=swipe;cancelSwipe();
+ if(!s||e.touches.length||page!==s.from||swipeBlocked()||performance.now()-s.at>900)return;
+ const p=e.changedTouches[0];
+ if(!p||p.identifier!==s.id||Math.abs(main.scrollTop-s.top)>8)return;
+ const dx=p.clientX-s.x,dy=p.clientY-s.y;
+ const threshold=Math.max(44,Math.min(90,main.getBoundingClientRect().width*.13));
+ if(Math.abs(dx)<threshold||Math.abs(dx)<1.75*Math.abs(dy))return;
+ if(e.cancelable)e.preventDefault();
+ ignoreClickUntil=performance.now()+350;
+ const dir=dx<0?1:-1;
+ changePage(route[(route.indexOf(page)+dir+route.length)%route.length]);
+ syncUrl();draw();
+ if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+  const view=main.firstElementChild;
+  view.classList.remove('enter');
+  view.animate?.([{transform:'translateX('+dir*34+'px)',opacity:.65},{transform:'translateX(0)',opacity:1}],{duration:175,easing:'ease-out'});
+ }
+},{passive:false});
+main.addEventListener('click',e=>{
+ if(e.detail&&performance.now()<ignoreClickUntil){e.preventDefault();e.stopImmediatePropagation()}
+},true);
 document.addEventListener('click',e=>{
  
  const b=e.target.closest('button');
@@ -1216,17 +1273,12 @@ document.addEventListener('click',e=>{
  const d=b.dataset;
  if(d.v)return vAction(d.v);
  if(d.vunit&&vDraft){vDraft.scale=+d.vunit;vMessage='';draw();return}
- if(d.act==='climateDemo'){modal.close();page=5;syncUrl();return draw()}
+ if(d.act==='climateDemo'){modal.close();changePage(5);syncUrl();return draw()}
  if(d.act==='demo')return demo();
  if(d.act==='close'){stopCapture();return modal.close()}
  if(d.act==='beep')return beep();
- if(d.page!==undefined){
- if(+d.page===6&&page!==6){page=6;syncUrl();if(started)return startLocal();levelSource='waiting';return draw()}
- if(+d.page!==7){vDraft=null;vPicking=vDelete=false;vMessage=''}
- if(+d.page===3&&page!==3){metric=page===2?1:0;range=0}
- page=+d.page;
- }
- if(d.scene){followClock=d.scene==='auto';mode=followClock?automaticPower():d.scene;tick=0;page=0;modal.close();if(mode==='low'&&sound)beep()}
+ if(d.page!==undefined)changePage(+d.page);
+ if(d.scene){followClock=d.scene==='auto';mode=followClock?automaticPower():d.scene;tick=0;changePage(0);modal.close();if(mode==='low'&&sound)beep()}
  if(d.layout||d.act==='phone'){layout=d.layout||'phone';modal.close()}
  if(d.range!==undefined)range=+d.range;
  if(d.metric!==undefined)metric=+d.metric;
@@ -1256,7 +1308,7 @@ document.addEventListener('click',e=>{
  if(d.act==='zero'&&raw){zero=[...raw];calibrated=true}
  if(d.act==='clearzero'){zero=[0,0];calibrated=false}
  if(d.act==='sound'){sound=!sound;saveSettings()}
- if(d.act==='reset'){Object.assign(prefs,defaults);night=afterDark(new Date());followClock=true;mode=automaticPower();page=tick=0;layout='auto';brightness=100;sound=false;saveSettings();
+ if(d.act==='reset'){Object.assign(prefs,defaults);night=afterDark(new Date());followClock=true;mode=automaticPower();changePage(0);tick=0;layout='auto';brightness=100;sound=false;saveSettings();
   sim=[1.6,-1.2];zero=[0,0];calibrated=false;climatePreset=zone=climateMetric=metric=range=0}
  if(d.page!==undefined||d.scene||d.layout||['reset','phone'].includes(d.act))syncUrl();
  draw();
@@ -1266,7 +1318,7 @@ document.addEventListener('input',e=>{
  if(e.target.id==='dim'){brightness=+e.target.value;$('#pct').textContent=brightness+'%';dim();saveSettings()}
 });
 
-addEventListener('hashchange',()=>{page=Math.max(0,pages.findIndex(p=>p.toLowerCase()===location.hash.slice(1)));draw()});
+addEventListener('hashchange',()=>{changePage(Math.max(0,pages.findIndex(p=>p.toLowerCase()===location.hash.slice(1))));draw()});
 draw();setInterval(()=>{if(!document.hidden)updateClock()},1000);
 setInterval(()=>{if(!document.hidden){tick++;refresh()}},3000);
 
