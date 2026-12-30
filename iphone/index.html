@@ -449,6 +449,40 @@ input,textarea{-webkit-user-select:text;user-select:text}
  .phone .dash .solar:after{background:linear-gradient(180deg,#111 23%,transparent 55%,#0007),linear-gradient(90deg,#080808 4%,transparent 51%)}
  .phone nav button{flex-direction:row;gap:8px}
 }
+
+/* Dashboard styles */
+
+:root:not([data-skin=glass]) #unit .panel:not(.low){border-radius:var(--curve);border-color:color-mix(in srgb,var(--a) 24%,#121212)}
+:root:not([data-skin=glass]) #unit .batt:not(.low){background:radial-gradient(ellipse at 50% 30%,color-mix(in srgb,var(--a) 8%,transparent),transparent 76%),var(--glass)}
+:root:not([data-skin=glass]) #unit :is(.demo,nav button[aria-current]){color:var(--a)}
+:root:not([data-skin=glass]) #unit .demo{border-color:color-mix(in srgb,var(--a) 35%,transparent)}
+:root:not([data-skin=glass]) #unit .land{filter:var(--land)}
+:root:not([data-skin=glass]) #unit :is(.brand svg,nav button[aria-current] svg){filter:none}
+:root:not([data-skin=glass]) .solar .val em{color:var(--secondary)}
+[data-skin=retro] :is(.brand,.batt .val,.solar .val,.title){font-family:ui-monospace,monospace}
+[data-skin=classic] :is(.brand,.batt .val,.solar .val,.title){font-family:Georgia,serif}
+[data-skin=rally] :is(.brand,.batt .val,.solar .val,.title){font-style:italic;font-weight:800}
+[data-skin=future] .brand,[data-skin=synth] .brand{letter-spacing:.25em;color:var(--a)}
+[data-skin=minimal] .brand,[data-skin=minimal] .val{font-weight:350}
+#unit .gauge.custom{display:grid;grid-template-rows:minmax(0,1fr) auto;grid-template-columns:100%;gap:3px}
+#unit .gauge.custom>svg{position:static;min-height:0;width:100%;height:100%;overflow:hidden}
+#unit .custom .pill{position:static;bottom:auto;justify-self:center}
+.skinLink{gap:4px;width:100%;min-height:42px}
+.skinLink small{font-size:13px;color:var(--a)}
+.skinLink .flex{gap:6px}
+@media(max-width:355px){.menu .skinLink{font-size:14px}.skinLink .flex>.cyan{display:none}}
+.van #unit .settings .panel:first-child{gap:9px;padding-block:14px}
+.sheet.gallery{display:flex;flex-direction:column;gap:9px;height:min(88dvh,760px);padding:10px 14px 15px;background:#090a0d}
+.gallery>.row,.gallery>.action{flex:none}
+.gallery>.action{min-height:46px;justify-content:center;background:var(--a);color:black;font-weight:650;width:100%}
+.choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;overflow:auto;min-height:0;overscroll-behavior:contain;scrollbar-width:thin;padding:1px}
+.choices button{position:relative;display:grid;justify-items:center;padding:9px 4px 11px;gap:6px;border-radius:16px;background:linear-gradient(150deg,#15171b,#030304);border:1px solid #ffffff25;font-size:14px;font-weight:550}
+.choices button>svg:first-child{width:100%;height:auto}
+.choices .ico{display:none;position:absolute;top:5px;right:5px;background:var(--swatch);color:#000;padding:2px;border-radius:50%}
+.choices [aria-pressed=true]{border-color:var(--swatch);box-shadow:inset 0 0 0 1px var(--swatch);color:var(--swatch)}
+.choices [aria-pressed=true] .ico{display:block}
+@media(max-height:480px){.choices{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
 </style>
 </head>
 <body>
@@ -1123,8 +1157,95 @@ function header(){
  <button class="flex demo" data-act="demo">${icon('sliders')}Demo</button>
  <span class="clock">${night?icon('moon','cyan'):''}<time id="clock">${timeText(new Date())}</time></span></div>`;
 }
+// Each face uses the same percentage and connection state as the original dial.
+const skins={
+ glass:['Black Glass','#47ebff','#57f3bc',22,'none'],
+ classic:['Classic','#f4cc8b','#ed954f',16,'sepia(.65)'],
+ retro:['Retro','#ffb44b','#ffe599',8,'sepia(1) saturate(2)'],
+ future:['Futuristic','#84edff','#ae89ff',12,'hue-rotate(32deg)'],
+ rally:['Rally','#ff7857','#ffd05a',6,'grayscale(.78)'],
+ minimal:['Minimal','#f2f5fa','#d4dfea',26,'grayscale(1)'],
+ marine:['Marine','#6bbaff','#73ffe6',18,'saturate(1.5)'],
+ synth:['Synthwave','#ff85cc','#ac8bff',15,'hue-rotate(75deg) saturate(1.55)'],
+ trail:['Alpine','#abe3ac','#c8d898',18,'hue-rotate(-57deg)'],
+ studio:['Studio','#d3b1ff','#96bbff',30,'hue-rotate(46deg)']
+};
+let skin='glass';
+try{const k=localStorage.getItem('pulse.style');if(Object.hasOwn(skins,k))skin=k}catch{}
+function applySkin(){
+ const [,a,b,r,filter]=skins[skin],root=document.documentElement;
+ root.dataset.skin=skin;
+ for(const [key,value] of Object.entries({'--a':a,'--secondary':b,'--curve':r+'px','--land':filter}))root.style.setProperty(key,value);
+}
+applySkin();
+function face(k,p,warning=false){
+ const missing=p==null, n=missing?0:p;
+ const a=missing?'#8b99a9':warning?'#ff7868':skins[k][1],b=warning?'#ffb173':skins[k][2];
+ const value=missing?'—':n+'%',label=missing?'NO DATA':'BATTERY CHARGE';
+ const repeat=(count,fn)=>Array.from({length:count},(_,i)=>fn(i)).join('');
+ const line=(d,c=a,w=1,o=1,extra='')=>`<path d="${d}" stroke="${c}" stroke-width="${w}" opacity="${o}" fill="none" ${extra}/>`;
+ const box=(x,y,w,h,c,r=0,o=1)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${c}" opacity="${o}"/>`;
+ const txt=(x,y,s,t,c='white',extra='')=>`<text x="${x}" y="${y}" text-anchor="middle" font-size="${s}" font-weight="600" fill="${c}" ${extra}>${t}</text>`;
+ const rad=(v,r,cy=120,span=240)=>{const t=(v/100-.5)*span*Math.PI/180;return [160+Math.sin(t)*r,cy-Math.cos(t)*r].map(x=>+x.toFixed(2))};
+ const arc=(r,c,w,from=0,to=100,cy=120,span=240,extra='')=>line(`M${rad(from,r,cy,span)} A${r} ${r} 0 ${(to-from)*span>18000?1:0} 1 ${rad(to,r,cy,span)}`,c,w,1,extra);
+ const ticks=(count,r,len,cy=120,span=240)=>repeat(count+1,i=>line(`M${rad(i*100/count,r,cy,span)} L${rad(i*100/count,r-(i%5?len*.48:len),cy,span)}`,a,i%5?1:2,i%5?.55:1));
+ const read=(y,size,c='white',extra='',gap=24)=>txt(160,y,size,value,c,extra)+txt(160,y+gap,11,label,k==='marine'&&!warning?'#c5ecff':a,'letter-spacing="2"');
+ const cap='stroke-linecap="round"';
+ let art='';
+ switch(k){
+ case 'classic':
+  art=arc(132,'#806a4a',1,0,100,148,190)+arc(127,a,2,0,100,148,190)+ticks(50,123,14,148,190)
+   +repeat(6,i=>{const [x,y]=rad(i*20,94,148,190);return txt(x,y+5,15,i*20,'#fcebd1')})
+   +(missing?'':`<g transform="rotate(${(n-50)*1.9} 160 148)"><path d="M155 148L160 32L165 148Z" fill="#ff7c48"/></g>`)
+   +`<circle cx="160" cy="148" r="10" fill="#25221c" stroke="${a}" stroke-width="3"/>`
+   +read(191,35,a,'font-family="Georgia,serif"',19);break;
+ case 'retro': {
+  const digits=['abcdef','bc','abdeg','abcdg','bcfg','acdfg','acdefg','abc','abcdefg','abcdfg'];
+  const segs=['M5 0H35','M40 5V35','M40 45V75','M35 80H5','M0 75V45','M0 35V5','M5 40H35'];
+  const str=missing?'-':String(n);
+  art=box(14,13,292,192,a,7,.06)+repeat(28,i=>box(23+i*9.9,23,6.8,24,a,1,i<Math.round(.28*n)?1:.14))
+   +[...str].map((ch,i)=>`<g transform="translate(${116-(str.length-1)*28+i*56} 68)">`+segs.map((d,j)=>line(d,a,7,(digits[ch]||'g').includes('abcdefg'[j])?1:.08,cap)).join('')+'</g>').join('')
+   +(missing?'':txt(188+(str.length-1)*28,146,34,'%',a))+txt(160,187,13,label,b,'font-family="monospace" letter-spacing="3"');break}
+ case 'future':
+  art=arc(103,'#27314c',2,0,100,112,300)+repeat(40,i=>arc(94,i<Math.round(n*.4)?(i<20?b:a):'#243045',12,i*2.5,i*2.5+1.85,112,300))
+   +arc(81,b,1,8,92,112,300)+line('M8 98H37L51 112L37 126H8M312 98H283L269 112L283 126H312',a,2)+read(125,53,'white','letter-spacing="-2"')
+   +line('M141 189H179',b,3);break;
+ case 'rally':
+  art=repeat(24,i=>`<g transform="skewX(-15)">`+box(36+i*11.8,68-i*2.1,9,22+i*2.1,i<16?b:a,1,i<Math.round(n*.24)?1:.14)+'</g>')
+   +line('M10 98H295L304 66',a,2)+read(170,76,'white','style="font-weight:900;font-style:italic"');break;
+ case 'minimal':
+  art=arc(99,'#333',2,0,100,111,310)+arc(99,a,3,0,n,111,310)+(missing?'':`<circle cx="${rad(n,99,111,310)[0]}" cy="${rad(n,99,111,310)[1]}" r="6" fill="${a}"/>`)+read(124,68,a,'style="font-weight:300"');break;
+ case 'marine':
+  art=`<defs><clipPath id="porthole"><circle cx="160" cy="110" r="90"/></clipPath></defs>`+ticks(70,107,10,110,360)+arc(93,a,1,0,100,110,359.99)
+   +(missing?'':`<g clip-path="url(#porthole)"><g transform="translate(0 ${200-1.8*n})"><path d="M55 0q25 -10 52 0t52 0t52 0t52 0V200H55Z" fill="${a}" opacity=".34"/>${line('M55 0q25 -10 52 0t52 0t52 0t52 0',b,2)}</g></g>`)
+   +read(120,57,'white','stroke="#061428" stroke-width="4" paint-order="stroke"');break;
+ case 'synth':
+  art=repeat(12,i=>{const w=Math.sqrt(10000-(i*8-93)**2);return box(160-w,12+8*i,2*w,7-i*.38,i<5?a:b,1,.9)})
+   +repeat(11,i=>line(`M${140+i*4} 110L${-100+52*i} 216`,b,1,.42))+repeat(7,i=>line(`M0 ${110+i*i*2.85}H320`,b,1,.36))
+   +line('M12 107H308',a,2)+line(`M12 107h${2.96*n}`,b,6)+read(171,63,'white','font-style="italic"');break;
+ case 'trail':
+  art=`<path d="M10 115L70 44L105 75L162 9L224 72L250 51L310 115Z" fill="${a}" opacity=".15"/><path d="M124 53L162 9L202 50L172 36L161 47L152 33Z" fill="${a}"/>`
+   +line('M10 115L70 44L105 75L162 9L224 72L250 51L310 115',a,2)+repeat(30,i=>box(11+i*10,110,7,10,a,1,i<Math.round(.3*n)?1:.17))+read(179,60);break;
+ case 'studio':
+  art=repeat(2,j=>repeat(15,i=>box(20+j*248,187-i*11.5,32,7,i<8?b:a,4,i<Math.round(.15*n)?1:.15)))+read(127,69,'white','letter-spacing="-3"');break;
+ default:
+  art=ticks(50,108,9,116,264)+arc(94,'#233343',9,0,100,116,264)+arc(94,a,9,0,n,116,264,cap)+read(128,60);
+ }
+ return `<svg viewBox="0 0 320 220" aria-hidden="true">${art}</svg>`;
+}
+function styleLink(){
+ return `<button class="row skinLink" data-act="styles"><span class="flex">${icon('overview','cyan')}Dashboard style</span><span class="flex"><small>${skins[skin][0]}</small>${icon('arrow','chev')}</span></button>`;
+}
+function chooseSkin(){
+ modal.innerHTML=`<div class="sheet gallery"><div class="row"><h2 id="heading">Dashboard style</h2><button class="iconbtn" aria-label="Close" data-act="close">${icon('x')}</button></div>
+ <div class="choices">${Object.entries(skins).map(([k,[name,a]])=>`<button data-skinpick="${k}" aria-label="${name}" style="--swatch:${a}" aria-pressed="${k===skin}">${face(k,67)}<span>${name}</span>${icon('check')}</button>`).join('')}</div>
+ <button class="action" data-act="saveSkin">Set ${skins[skin][0]} as default</button></div>`;
+ modal.showModal();
+ modal.querySelector('[aria-pressed=true]').scrollIntoView({block:'nearest'});
+}
 function gauge(){
  const pct=sample()[3],bad=mode==='low';
+ if(skin!=='glass')return `<div class="gauge custom" role="img" aria-label="${lost()?'No data':'Battery charge '+pct+'%'} · ${sample()[10]}">${face(skin,pct,bad)}<div class="pill">${icon(sample()[1])}${sample()[10]}</div></div>`;
  const pt=(i,r)=>{let a=(-222+2.64*i)*Math.PI/180;return [160+r*Math.cos(a),139+r*Math.sin(a)]};
  const path=i=>'M'+pt(0,113)+' A113 113 0 '+(i>68.18?1:0)+' 1 '+pt(i,113);
  const marks=['','','',''];
@@ -1144,7 +1265,7 @@ function gauge(){
  ${lost()?'':`<g fill="none" stroke="url(#arc)" stroke-linecap="round"><path d="${path(pct)}" filter="url(#halo)" opacity=".55" stroke-width="12"/><path d="${path(pct)}" stroke-width="10"/></g>
  <circle cx="${x}" cy="${y}" r="8" fill="white" filter="url(#halo)"/><circle cx="${x}" cy="${y}" r="5" fill="white"/>`}
  </svg>
- <div class="reading"><div class="number">${pct===null?'—':pct+'<span>%</span>'}</div><div class="kicker">${lost()?'No data':'Est. charge'}</div></div>
+ <div class="reading"><div class="number">${pct===null?'—':pct+'<span>%</span>'}</div><div class="kicker">${lost()?'No data':'Battery charge'}</div></div>
  <div class="pill">${icon(sample()[1])}${sample()[10]}</div></div>`;
 }
 // Draw a fixed alpine skyline, lake reflections and a silhouetted camper at the water's edge.
@@ -1296,15 +1417,15 @@ function phoneSettings(){
  const link=(page,name,ic)=>'<button class="row" data-page="'+page+'"><span class="flex">'+icon(ic,'cyan')+name+'</span>'+icon('arrow','chev')+'</button>';
  const group=(name,ic,content)=>'<details><summary class="row"><span class="flex">'+icon(ic,'cyan')+name+'</span>'+icon('arrow','chev')+'</summary><div>'+content+'</div></details>';
  const display=title('Display','phone','cyan')+views()+'<label class="row" for="dim">Brightness <span id="pct">'+brightness+'%</span></label><input id="dim" type="range" min="40" max="100" step="5" value="'+brightness+'">';
- const menu=group('Automatic dimming','moon',nightHours())+
+ const menu=styleLink()+group('Automatic dimming','moon',nightHours())+
  group('Battery warning','sound',toggle('Low battery sound','sound',sound)+'<button class="action" data-act="beep">Test warning sound</button><small id="feedback" role="status">Plays on this device during the demo.</small>')+
  link(7,'Victron history','history')+link(8,'Bluetooth preview','bluetooth')+
  group('Demo controls','sliders','<p class="note">Battery, solar and climate show sample data. Level uses your iPhone sensors.</p><button class="action" data-act="demo">Choose demo</button><button class="action" data-act="reset">Reset demo</button>');
- return '<div class="settings">'+card('',display)+card('menu',menu)+'<div class="build">PULSE · 0.8<span id="offline">'+(offlineReady?' · Saved offline':'')+'</span></div></div>';
+ return '<div class="settings">'+card('',display)+card('menu',menu)+'<div class="build">PULSE · 0.9<span id="offline">'+(offlineReady?' · Saved offline':'')+'</span></div></div>';
 }
 function settingsPage(){
  if(!van)return phoneSettings();
- return '<div class="settings">'+card('',title('Display','van','cyan')+views()+nightHours()+'<label class="row" for="dim">Brightness <span id="pct">'+brightness+'%</span></label><input id="dim" type="range" min="40" max="100" step="5" value="'+brightness+'"><button class="action" data-act="demo">'+icon('sliders')+'Demo controls</button>')+card('',title('Warnings','sound','cyan')+toggle('Low battery sound','sound',sound)+'<button class="action" data-act="beep">'+icon('sound')+'Test warning sound</button><div class="note" id="feedback" role="status">Plays on this device while the demo is open. Check your volume before testing.</div><div class="note">PULSE · 0.8<br>Battery, solar and climate use sample data. Level uses your iPhone sensors.<br><button class="vswitch" data-page="7">Victron history →</button><button class="vswitch" data-page="8">Bluetooth preview →</button></div><button class="action" data-act="reset">Reset demo</button>')+'</div>';
+ return '<div class="settings">'+card('',title('Display','van','cyan')+views()+styleLink()+nightHours()+'<label class="row" for="dim">Brightness <span id="pct">'+brightness+'%</span></label><input id="dim" type="range" min="40" max="100" step="5" value="'+brightness+'"><button class="action" data-act="demo">'+icon('sliders')+'Demo controls</button>')+card('',title('Warnings','sound','cyan')+toggle('Low battery sound','sound',sound)+'<button class="action" data-act="beep">'+icon('sound')+'Test warning sound</button><div class="note" id="feedback" role="status">Plays on this device while the demo is open. Check your volume before testing.</div><div class="note">PULSE · 0.9<br>Battery, solar and climate use sample data. Level uses your iPhone sensors.<br><button class="vswitch" data-page="7">Victron history →</button><button class="vswitch" data-page="8">Bluetooth preview →</button></div><button class="action" data-act="reset">Reset demo</button>')+'</div>';
 }
 let lastHeader='',lastLayout='',lastTab=-1;
 const tabs=[0,5,6,3,4];
@@ -1430,6 +1551,18 @@ document.addEventListener('click',e=>{
  if(d.act==='details'){
   modal.replaceChildren($('#more').content.cloneNode(true));
   modal.showModal();refresh();return;
+ }
+ if(d.act==='styles')return chooseSkin();
+ if(d.skinpick){
+  for(const opt of modal.querySelectorAll('[data-skinpick]'))opt.setAttribute('aria-pressed',String(opt===b));
+  modal.querySelector('[data-act=saveSkin]').textContent='Set '+skins[d.skinpick][0]+' as default';
+  return;
+ }
+ if(d.act==='saveSkin'){
+  skin=modal.querySelector('[data-skinpick][aria-pressed=true]').dataset.skinpick;
+  applySkin();
+  try{localStorage.setItem('pulse.style',skin)}catch{alert('Storage unavailable. This style will last until you close PULSE.')}
+  modal.close();changePage(0);syncUrl();return draw();
  }
  if(d.act==='demo')return demo();
  if(d.act==='close'){stopCapture();return modal.close()}
