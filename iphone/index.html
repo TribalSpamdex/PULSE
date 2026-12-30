@@ -35,7 +35,6 @@ button,svg{flex-shrink:0}svg{display:block}i{font-style:normal}.ico{width:1.35em
 #stage{position:relative}#unit{position:relative;background:radial-gradient(ellipse at 15% 0,#121212,transparent 44%),#000;overflow:hidden;isolation:isolate;transform-origin:0 0}
 .phone #unit{width:min(100vw,480px);height:100vh;height:100dvh;min-height:500px;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);display:grid;grid-template-rows:62px minmax(0,1fr) 68px}
 .van #unit{width:1024px;height:600px;display:grid;grid-template-rows:73px 451px 76px}
-@media(min-width:550px) and (min-height:630px){#unit{border-radius:24px;box-shadow:0 0 0 1px #ffffff19,0 20px 100px #0009}}
 .head{padding:0 5%;gap:8px}.van .head{padding:0 29px}
 .actions{gap:7px}.brand{gap:8px;font-size:20px;letter-spacing:.19em;font-weight:780}.brand svg{width:38px;color:var(--a);filter:drop-shadow(0 0 6px #15ffff55)}
 .van .brand{font-size:25px;gap:11px}.van .brand svg{width:48px}.van .actions{gap:20px}
@@ -50,7 +49,7 @@ button,svg{flex-shrink:0}svg{display:block}i{font-style:normal}.ico{width:1.35em
 .dash,.sub{display:grid;gap:12px;height:100%;min-height:0}
 .dash{grid-template-rows:minmax(275px,1.95fr) minmax(118px,.85fr) minmax(132px,1fr)}
 .van .dash,.van .sub{grid-template-columns:433px 1fr;grid-template-rows:211px 210px;gap:16px}
-.panel,.sheet{
+.sheet{
  background:var(--glass);
  border:1px solid #ffffff26;
  border-top-color:#ffffff42;
@@ -79,8 +78,6 @@ button.panel{display:block;width:100%;text-align:left}
 .van .metrics{padding-top:16px}.van .metrics small{font-size:15px}.van .metrics .val{font-size:30px}
 .val{font-size:34px;line-height:1.06;letter-spacing:-.04em;font-weight:570;gap:.15em;align-items:baseline}
 .val em{font-size:.58em;color:#b5c6d5;font-style:normal;letter-spacing:0;font-weight:450}
-.land{position:absolute;width:100%;height:100%;inset:0;z-index:-2}
-.solar:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#0f0f0f,#090909 29%,#090909e6 33%,#06060661 47%,transparent 64%),linear-gradient(0deg,#0008,transparent 38%)}
 .dash .solar{display:flex;flex-direction:column;align-items:stretch;justify-content:space-between}
 .solar .val{font-size:36px}.solar .val em{color:var(--sun);font-weight:500}
 .solar small{font-size:13px;color:#bccbdb}.solar small b{color:white;font-weight:550;margin-left:4px}
@@ -167,7 +164,6 @@ h2{font-size:21px;letter-spacing:-.035em}.options{display:grid;gap:7px}
 @media(max-width:355px){.phone .solar small{font-size:11px}}
 
 @media(max-height:620px){.phone .pill{font-size:10px}.phone .dash .panel{padding:10px 12px}}
-@media(min-width:550px) and (min-height:630px){.van #stage{border-radius:22px;box-shadow:0 0 0 1px #ffffff19,0 20px 100px #0009}}
 .clock{display:flex;align-items:center;gap:7px;font-size:21px;letter-spacing:.01em;font-weight:550}
 .clock .ico{width:18px;height:18px}
 .phone .clock{font-size:16px;gap:5px}.phone .clock .ico{width:15px}
@@ -175,7 +171,6 @@ h2{font-size:21px;letter-spacing:-.035em}.options{display:grid;gap:7px}
 .phone .head{padding:0 16px}.phone .demo{height:36px;padding:0 10px}
 @media(max-width:386px){.phone .actions{gap:7px}.phone .head{padding:0 12px}.phone .clock{font-size:15px}.phone .brand{font-size:16px;letter-spacing:.15em}.phone .brand svg{width:30px}}
 @media(max-width:350px){.phone .clock .ico,.phone .demo .ico{display:none}.phone .actions{gap:5px}.phone .head{padding:0 10px}}
-#unit[data-dark=true]{background:#000}
 .quick{font-size:16px;color:#e5f4ff;gap:6px;padding:10px 0}
 .quick .ico{width:19px;height:19px}
 .quick span+span{margin-left:11px}
@@ -256,7 +251,6 @@ h2{font-size:21px;letter-spacing:-.035em}.options{display:grid;gap:7px}
 .vpanel ol{padding:0 0 0 20px;margin:0;display:grid;gap:12px}
 .vpanel li::marker{color:var(--a);font-weight:600}
 .vpanel strong{color:white}
-.vpanel .land{position:relative;width:100%;height:auto;border-radius:14px;z-index:0;max-height:164px}
 .vhead{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--a)}
 .vpanel .action{min-height:43px;width:100%}
 .vpanel .notice{font-size:13px;color:var(--muted)}
@@ -282,7 +276,6 @@ h2{font-size:21px;letter-spacing:-.035em}.options{display:grid;gap:7px}
 .phone .vhome,.phone .vreport{grid-template-columns:1fr;height:auto;gap:10px}
 .phone .vpanel{gap:12px}.phone .vpanel p,.phone .vpanel li{font-size:14px}
 .phone .vpanel .notice{font-size:12px}
-.phone .vpanel .land{max-height:126px}
 .phone .vrow{font-size:13px}.phone .vrow:first-child{font-size:11px}
 .phone .vpanel .val{font-size:28px}
 .phone .vreport .vlist{overflow:visible}
@@ -324,7 +317,6 @@ h2{font-size:21px;letter-spacing:-.035em}.options{display:grid;gap:7px}
 .power #rx-yield{display:inline;margin-left:5px;font-size:17px;letter-spacing:-.02em;color:#fff}
 .power .solar small{font-size:14px}
 .power #rx-stage{font-size:15px;padding:5px 10px;color:var(--a);border:1px solid #45d9ef35;border-radius:30px;background:var(--control);letter-spacing:0}
-.power .sky{display:contents}
 .power #rx-info:empty{display:none}
 .van .power{grid-template-columns:435px 1fr;grid-template-rows:225px 196px;gap:16px}
 .van .power .receiver{grid-row:1/3;justify-content:center;gap:16px;overflow:auto}
@@ -445,18 +437,12 @@ input,textarea{-webkit-user-select:text;user-select:text}
 @media(orientation:landscape) and (max-height:500px){
  .phone #unit{width:100vw;padding-inline:env(safe-area-inset-left) env(safe-area-inset-right)}
  .phone .dash{grid-template-columns:1fr 1fr;grid-template-rows:minmax(210px,1fr)}
- .phone .dash .solar .land{height:72%;top:auto}
- .phone .dash .solar:after{background:linear-gradient(180deg,#111 23%,transparent 55%,#0007),linear-gradient(90deg,#080808 4%,transparent 51%)}
  .phone nav button{flex-direction:row;gap:8px}
 }
 
 /* Dashboard styles */
 
-:root:not([data-skin=glass]) #unit .panel:not(.low){border-radius:var(--curve);border-color:color-mix(in srgb,var(--a) 24%,#121212)}
-:root:not([data-skin=glass]) #unit .batt:not(.low){background:radial-gradient(ellipse at 50% 30%,color-mix(in srgb,var(--a) 8%,transparent),transparent 76%),var(--glass)}
 :root:not([data-skin=glass]) #unit :is(.demo,nav button[aria-current]){color:var(--a)}
-:root:not([data-skin=glass]) #unit .demo{border-color:color-mix(in srgb,var(--a) 35%,transparent)}
-:root:not([data-skin=glass]) #unit .land{filter:var(--land)}
 :root:not([data-skin=glass]) #unit :is(.brand svg,nav button[aria-current] svg){filter:none}
 :root:not([data-skin=glass]) .solar .val em{color:var(--secondary)}
 [data-skin=retro] :is(.brand,.batt .val,.solar .val,.title){font-family:ui-monospace,monospace}
@@ -485,16 +471,10 @@ input,textarea{-webkit-user-select:text;user-select:text}
 
 
 /* One shared set of power pages for every face. */
-.energy{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr);gap:12px}
-.energyTabs{display:flex;justify-content:center;align-items:center;border-bottom:1px solid var(--line)}
-.energyTabs button{flex:1;text-align:center;position:relative;min-height:42px;color:var(--muted);font-size:15px;font-weight:550}
-.energyTabs button[aria-pressed=true]{color:var(--a)}
-.energyTabs button[aria-pressed=true]:after{content:"";position:absolute;bottom:-1px;left:20%;right:20%;height:2px;border-radius:4px;background:var(--a)}
+.energy{height:100%}
 .energy .dash .batt{grid-template-rows:auto minmax(0,1fr)}
 .phone .energy .dash{grid-template-rows:minmax(175px,1.6fr) minmax(105px,1fr)}
 .phone .energy .dash .gauge{max-height:min(92vw,390px)}
-.phone .energy .dash .solar .land{width:100%;height:100%;inset:0}
-.phone .energy .dash .solar:after{background:linear-gradient(90deg,#090909 3%,#090909ec 26%,#09090988 49%,transparent 80%),linear-gradient(0deg,#0008,transparent 42%)}
 .phone .energy .sub{grid-template-rows:minmax(170px,1fr) auto minmax(130px,1fr);height:100%;min-height:0}
 .phone .energy .sub:has(.solar){grid-template-rows:minmax(132px,.82fr) auto minmax(134px,1fr)}
 .energy .health{display:flex;flex-direction:column;justify-content:space-between;gap:9px}
@@ -510,11 +490,8 @@ input,textarea{-webkit-user-select:text;user-select:text}
 .energy .sub .solar small{font-size:16px}
 .energy .sub .plot .title{font-size:15px}
 .energy .sub .plot .title .flex{gap:4px}
-.van .energyTabs{width:54%;justify-self:center}
 .van .energy .dash{grid-template-columns:1fr 1.14fr;grid-template-rows:1fr}
 .van .energy .dash .batt,.van .energy .sub .solar,.van .energy .sub .details{grid-area:auto}
-.van .energy .dash .solar .land{height:86%;top:auto}
-.van .energy .dash .solar:after{background:linear-gradient(180deg,#080808 7%,transparent 49%),linear-gradient(90deg,#080808,transparent 68%)}
 .van .energy .sub{grid-template-columns:42% 1fr;grid-template-rows:minmax(0,1fr) auto;gap:12px}
 .van .energy .sub .plot{grid-row:1/3;grid-column:2}
 .van .energy .sub .details{gap:8px;padding:14px 20px}
@@ -525,8 +502,6 @@ input,textarea{-webkit-user-select:text;user-select:text}
 .van .energy .sub .details .title{font-size:16px}
 .van .energy .sub .solar>.val{font-size:46px}
 @container(max-height:550px){
- .phone .energy{gap:7px}
- .phone .energyTabs button{min-height:36px;font-size:14px}
  .phone .energy .sub .health,.phone .energy .sub .plot,.phone .energy .sub .solar{padding:11px 14px;gap:4px}
  .phone .energy .sub .health>.val{font-size:36px}
  .phone .energy .sub .detailButton{min-height:42px;padding:10px 13px}
@@ -543,8 +518,6 @@ input,textarea{-webkit-user-select:text;user-select:text}
 :root{--soft:color-mix(in srgb,var(--a) 12%,transparent);--edge:color-mix(in srgb,var(--a) 34%,transparent)}
 :root:not([data-skin=glass]){--mint:var(--a);--sun:var(--a)}
 :root:not([data-skin=glass]) #unit .solar .val em{color:var(--a)}
-:root:not([data-skin=glass]) #unit .land{filter:grayscale(1);opacity:.9}
-:root:not([data-skin=glass]) #unit .solar:before{content:"";position:absolute;inset:0;background:var(--a);mix-blend-mode:color;opacity:.83;z-index:-1}
 :root:not([data-skin=glass]) .zone{--ink:var(--a)!important;--tint:var(--soft)!important}
 :root:not([data-skin=glass]) #unit nav button[aria-current],.seg button[aria-pressed=true],.option[aria-pressed=true]{background:var(--soft);box-shadow:inset 0 0 0 1px var(--edge)}
 :root:not([data-skin=glass]) #unit nav button[aria-current]{background:none;box-shadow:none}
@@ -572,7 +545,6 @@ input,textarea{-webkit-user-select:text;user-select:text}
 .briefBattery .meter i{display:block;height:100%;background:linear-gradient(90deg,var(--secondary),var(--a));border-radius:inherit}
 .briefBattery.low .meter i{background:var(--bad)}
 .phone .energy .dash{grid-template-rows:minmax(182px,1.22fr) minmax(108px,1fr)}
-.phone .energyTabs button{font-size:clamp(13px,3.6vw,15px)}
 .van .energy .briefBattery .row .val{font-size:78px}
 .van .energy .briefBattery .state{font-size:20px}
 .van .energy .chargeOnly .gauge{max-width:560px}
@@ -582,6 +554,65 @@ input,textarea{-webkit-user-select:text;user-select:text}
  .briefBattery .state{font-size:12px}
  .phone .dash .briefBattery .metrics{padding-top:4px}
  .phone .dash .briefBattery .metrics .val{font-size:21px}
+}
+
+/* Keep the reflections on one surface, continuous behind all readings. */
+#unit{
+ background:
+  linear-gradient(132deg,#ffffff0b,transparent 24%,#ffffff08 37%,#ffffff02 37.4%,transparent 59%),
+  radial-gradient(ellipse 95% 60% at 100% 3%,color-mix(in srgb,var(--a) 7%,transparent),transparent),
+  linear-gradient(164deg,#090a0b 0%,#010102 46%,#050607 80%,#000);
+}
+#unit #content .panel,#unit .demo,#unit .pill,#unit #rx-stage,
+#unit .seg,#unit .seg button,#unit .action,dialog .option,dialog .choices button{
+ border:0;background:transparent;box-shadow:none;border-radius:0;
+}
+#unit .demo{padding-inline:5px}
+#unit nav{background:transparent;border:0}
+#unit .metrics,#unit .metrics>div{border:0}
+#unit .dash .metrics>div:first-child{text-align:left}
+#unit .dash .metrics>div:first-child .val{justify-content:flex-start}
+#unit .dash .metrics>div:last-child{text-align:right}
+#unit .dash .metrics>div:last-child .val{justify-content:flex-end}
+#unit .seg button{position:relative}
+#unit .seg button[aria-pressed=true]:after{
+ content:"";position:absolute;bottom:0;left:18%;right:18%;height:2px;
+ background:linear-gradient(90deg,transparent,var(--a) 24% 76%,transparent)
+}
+#unit .zone[aria-pressed=false] .title{color:var(--muted)}
+#unit .zone[aria-pressed=true] .title{text-shadow:0 0 14px var(--tint)}
+#unit .zone[aria-pressed=false] .val{opacity:.72}
+#unit .solar:before{
+ content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;
+ background:radial-gradient(ellipse 35% 48% at 75% 52%,color-mix(in srgb,var(--sun) 10%,transparent),transparent);
+}
+#unit .solar:after{
+ content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;
+ background:radial-gradient(ellipse 30% 1px at 75% 54%,color-mix(in srgb,var(--sun) 43%,transparent),transparent),
+ radial-gradient(ellipse 23% 7% at 75% 54%,color-mix(in srgb,var(--sun) 11%,transparent),transparent);
+}
+#unit .dash .solar .val{font-size:clamp(45px,8.2dvh,76px);letter-spacing:-.055em}
+#unit .dash .solar .val em{font-size:.48em}
+#unit .dash .solar small{font-size:16px}
+#unit .dash .solar small b{font-size:1.2em}
+#unit .dash .meter{height:5px;background:#ffffff13}
+#unit .dash .meter i{box-shadow:0 0 14px var(--soft)}
+#unit .dash{position:relative}
+#unit .dash:before{content:"";position:absolute;pointer-events:none;
+ background:linear-gradient(90deg,transparent,#ffffff24 46%,transparent);height:1px;
+ left:0;right:0;top:calc(54.955% - 1px)}
+.van #unit .dash:before{width:1px;height:100%;top:0;left:46.7%;
+ background:linear-gradient(transparent,#ffffff24,transparent)}
+#unit .detailButton{color:var(--a)}
+#unit .detailButton .chev{color:var(--a)}
+#unit .menu>*+*{border-color:#ffffff0b}
+#unit .chargeOnly{text-align:center}
+dialog .sheet{border:none;box-shadow:none;background:linear-gradient(145deg,#16181bf7,#020304fa)}
+dialog .choices button[aria-pressed=true]{background:radial-gradient(ellipse at center,color-mix(in srgb,var(--swatch) 10%,transparent),transparent 72%)}
+dialog .option[aria-pressed=true]{color:var(--a)}
+@container(max-height:465px){
+ #unit .dash .solar .val{font-size:38px}
+ #unit .dash .solar small{font-size:13px}
 }
 </style>
 </head>
@@ -649,7 +680,7 @@ function updateClock(){
  if(dark!==night){
   night=dark;if(followClock)mode=automaticPower();
   if(page<=3||page===9)draw();
-  else{header();dim();if(page===8)radio.redrawSky()}
+  else{header();dim()}
  }
  const clock=$('#clock');if(clock&&(van||page===6))clock.textContent=timeText(now);
  if($('#schedule'))$('#schedule').textContent=night?'Dimmed automatically':'Automatic dimming';
@@ -932,7 +963,7 @@ function paintLevel(){
  const status=$('#status'),bubble=$('#bubble');
  const value=levelSource==='sim'?sim:raw?.map((x,i)=>x-zero[i]);
  if(onboard&&levelSource!=='sim'){
- 
+
 
   if(!value){steadySince=null;status.textContent=({position:flat?'Lay phone face up':'Stand phone upright',uncalibrated:'Calibrate to begin',unstable:'Hold still and check mounting',moved:'Check mount',error:'Sensor unavailable'})[levelSource]||'Reading sensor…';return}
  }
@@ -1106,7 +1137,7 @@ function victronPage(){
   const remove=vDelete?'<div class="vgroup"><button class="action" data-v="cancel">Cancel</button><button class="action bad" data-v="remove">Clear data</button></div>':'<div class="vgroup"><button class="action" data-v="replace">New CSV</button><button class="action" data-v="delete">Clear</button></div>';
   return '<div class="vreport">'+card('vpanel',title('Victron history','history','cyan','<small>Imported</small>')+'<div class="vhead">Solar yield · '+rows.length+' daily records</div>'+val(Math.round(sum*100)/100,'Wh')+detail('Imported',date)+'<p class="notice">Snapshot only. Days follow the export order. Relative labels refer to the export day. Overview still shows demo data.</p>'+vWarning()+remove)+card('vlist',list)+'</div>';
  }
- return '<div class="vhome">'+card('vpanel',title('Victron SmartSolar','solar','sun','<small>75/15</small>')+landscape().replace('0 0 530 210','153 5 377 195')+'<div class="vhead">Daily history</div><p>Test import of solar yield and battery voltage limits. Check against VictronConnect. This is a snapshot, with no live Bluetooth link.</p>')+
+ return '<div class="vhome">'+card('vpanel',title('Victron SmartSolar','solar','sun','<small>75/15</small>')+'<div class="vhead">Daily history</div><p>Test import of solar yield and battery voltage limits. Check against VictronConnect. This is a snapshot, with no live Bluetooth link.</p>')+
  card('vpanel',title('Import from iPhone','history','cyan')+'<ol><li>Open <strong>VictronConnect</strong> near the van and select your SmartSolar.</li><li>Open <strong>History</strong>. Tap share or save at the top right, then <strong>Save to Files</strong>.</li><li>Choose the CSV below and check the columns and units.</li></ol><p class="notice">Processed on this device. No upload or Bluetooth key. Only daily values and labels are saved.</p>'+vWarning()+pickFile()+(vSaved?'<button class="vswitch" data-v="cancel">Back to saved history</button>':''))+'</div>';
 }
 document.addEventListener('change',async e=>{
@@ -1168,7 +1199,7 @@ async function prepareApp(){
 // Read-only SmartSolar receiver. Never store keys or use demo data in this view.
 const sample=()=>modes[mode],lost=()=>mode==='lost';
 const radio={
- leave(){},redrawSky(){if(page===8)this.mount()},
+ leave(){},
  mount(){
  const d=sample();
  main.innerHTML=`<div class="power">
@@ -1191,7 +1222,7 @@ const radio={
  <div class="metrics"><div><small>Charger current</small><output id="rx-amps">—</output></div><div><small>Load output</small><output id="rx-load">—</output></div></div>
 </section>
 <section class="panel solar">
- <div class="sky" id="rx-scene">${landscape()}</div>
+
  ${title('Solar input','solar','sun')}
  <output id="rx-pv">—</output>
  <small>Today <output id="rx-yield">—</output></small>
@@ -1259,23 +1290,23 @@ function header(){
 }
 // Each face uses the same percentage and connection state as the original dial.
 const skins={
- glass:['Black Glass','#47ebff','#57f3bc',22,'none'],
- classic:['Classic','#f4cc8b','#ed954f',16,'sepia(.65)'],
- retro:['Retro','#ffb44b','#ffe599',8,'sepia(1) saturate(2)'],
- future:['Futuristic','#84edff','#ae89ff',12,'hue-rotate(32deg)'],
- rally:['Rally','#ff7857','#ffd05a',6,'grayscale(.78)'],
- minimal:['Minimal','#f2f5fa','#d4dfea',26,'grayscale(1)'],
- marine:['Marine','#6bbaff','#73ffe6',18,'saturate(1.5)'],
- synth:['Synthwave','#ff85cc','#ac8bff',15,'hue-rotate(75deg) saturate(1.55)'],
- trail:['Alpine','#abe3ac','#c8d898',18,'hue-rotate(-57deg)'],
- studio:['Studio','#d3b1ff','#96bbff',30,'hue-rotate(46deg)']
+ glass:['Black Glass','#47ebff','#57f3bc'],
+ classic:['Classic','#f4cc8b','#ed954f'],
+ retro:['Retro','#ffb44b','#ffe599'],
+ future:['Futuristic','#84edff','#ae89ff'],
+ rally:['Rally','#ff7857','#ffd05a'],
+ minimal:['Minimal','#f2f5fa','#d4dfea'],
+ marine:['Marine','#6bbaff','#73ffe6'],
+ synth:['Synthwave','#ff85cc','#ac8bff'],
+ trail:['Alpine','#abe3ac','#c8d898'],
+ studio:['Studio','#d3b1ff','#96bbff']
 };
 let skin='glass';
 try{const k=localStorage.getItem('pulse.style');if(Object.hasOwn(skins,k))skin=k}catch{}
 function applySkin(){
- const [,a,b,r,filter]=skins[skin],root=document.documentElement;
+ const [,a,b]=skins[skin],root=document.documentElement;
  root.dataset.skin=skin;
- for(const [key,value] of Object.entries({'--a':a,'--secondary':b,'--curve':r+'px','--land':filter}))root.style.setProperty(key,value);
+ for(const [key,value] of Object.entries({'--a':a,'--secondary':b}))root.style.setProperty(key,value);
 }
 applySkin();
 function face(k,p,warning=false){
@@ -1303,7 +1334,7 @@ function face(k,p,warning=false){
   const digits=['abcdef','bc','abdeg','abcdg','bcfg','acdfg','acdefg','abc','abcdefg','abcdfg'];
   const segs=['M5 0H35','M40 5V35','M40 45V75','M35 80H5','M0 75V45','M0 35V5','M5 40H35'];
   const str=missing?'-':String(n);
-  art=box(14,13,292,192,a,7,.06)+repeat(28,i=>box(23+i*9.9,23,6.8,24,a,1,i<Math.round(.28*n)?1:.14))
+  art=repeat(28,i=>box(23+i*9.9,23,6.8,24,a,1,i<Math.round(.28*n)?1:.14))
    +[...str].map((ch,i)=>`<g transform="translate(${116-(str.length-1)*28+i*56} 68)">`+segs.map((d,j)=>line(d,a,7,(digits[ch]||'g').includes('abcdefg'[j])?1:.08,cap)).join('')+'</g>').join('')
    +(missing?'':txt(188+(str.length-1)*28,146,34,'%',a))+txt(160,187,13,label,b,'font-family="monospace" letter-spacing="3"');break}
  case 'future':
@@ -1368,70 +1399,6 @@ function gauge(){
  <div class="reading"><div class="number">${pct===null?'—':pct+'<span>%</span>'}</div><div class="kicker">${lost()?'No data':'Battery charge'}</div></div>
  <div class="pill">${icon(sample()[1])}${sample()[10]}</div></div>`;
 }
-// Draw a fixed alpine skyline, lake reflections and a silhouetted camper at the water's edge.
-let sceneNight;
-function landscape(){
- if(sceneNight!==night){
-  sceneNight=night;
-  let art=$('#pulse-art');
-  if(!art){
-   art=document.createElementNS('http://www.w3.org/2000/svg','svg');
-   art.id='pulse-art';art.setAttribute('aria-hidden','true');art.style.cssText='position:absolute;width:0;height:0;overflow:hidden;pointer-events:none';
-   document.body.appendChild(art);
-  }
-  art.innerHTML='<defs><g id="pulse-scene">'+makeScene()+'</g></defs>';
- }
- return '<svg aria-hidden="true" class="land" viewBox="0 0 530 210" preserveAspectRatio="xMaxYMid slice"><use href="#pulse-scene"/></svg>';
-}
-function makeScene(){
- const dark=night,hue=dark?'#9fcaff':'#ffdc9d';
- let n=73;
- const rand=()=>((n=n*16807%2147483647)/2147483647);
- function forest(start,end,base,size){
- let s='';
- for(let x=start;x<end;x+=2+rand()*4){
- const h=size*(.24+rand()*.76),y=base+Math.sin(x/14)*3;
- s+=`M${x} ${y-h}l${-h*.12} ${h*.48}h${h*.045}l${-h*.12} ${h*.3}h${h*.065}l${-h*.1} ${h*.24}h${h*.46}l${-h*.1} ${-h*.24}h${h*.065}l${-h*.12} ${-h*.3}h${h*.045}Z`;
- }
- return '<path d="'+s+'"/>';
- }
- let ripples='',stars='';
- for(let i=0;i<115;i++){
- let y=137+rand()*70,x=160+rand()*340;
- ripples+='<path d="M'+x+' '+y+'h'+(2+rand()*23)+'" stroke="'+(Math.abs(x-318)<18+(y-135)*.4?hue:'#9adfff')+'" opacity="'+(.1+rand()*.38)+'"/>';
- if(dark)stars+='<circle cx="'+(rand()*530)+'" cy="'+rand()*100+'" r="'+rand()*.9+'" fill="white"/>';
- }
- return `<defs>
- <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#0b2343"/><stop offset=".61" stop-color="${dark?'#30588e':'#4283ac'}"/><stop offset="1" stop-color="${dark?'#081124':'#dfa981'}"/></linearGradient>
- <radialGradient id="glow"><stop stop-color="${hue}"/><stop offset=".26" stop-color="${dark?'#83b6ff':'#ffb466'}" stop-opacity=".67"/><stop offset="1" stop-color="${hue}" stop-opacity="0"/></radialGradient>
- <linearGradient id="lake" x2="0" y2="1"><stop stop-color="${dark?'#405f84':'#779eba'}"/><stop offset="1" stop-color="#0a2443"/></linearGradient>
- <linearGradient id="paint" x2="0" y2="1"><stop stop-color="#b3d3e1"/><stop offset=".5" stop-color="#54738c"/><stop offset="1" stop-color="#1a334c"/></linearGradient>
- </defs><path fill="url(#sky)" d="M0 0H530V150H0z"/>${stars}
- <ellipse cx="327" cy="82" rx="140" ry="114" fill="url(#glow)"/>
- <circle cx="327" cy="78" r="14" fill="${dark?'#ceeeff':'#fffadb'}"/>
- <g fill="none" stroke="#ffebca" opacity=".38"><path d="M220 51h64l11-2h23M363 35h46M237 60h80m28 6h57M315 83h65"/></g>
- <path fill="${dark?'#1c3856':'#667d98'}" d="M140 75L174 53 213 79 235 63 261 84 284 73 302 89 314 85 332 95 355 77 369 82 402 51 430 82 480 47 530 70V140H140Z"/>
- <path fill="#bddaf1" opacity=".6" d="M382 70l20-19 23 25-17-12 3 7-11-10-6 7 2-6zM218 76l17-13 19 16-17-10-4 6-1-7z"/>
- <path fill="#294965" d="M137 89l69-47 18 21 13 7 30 30 20-10 12 13 35 11 36-21 21-2 32-31 9 3 28-21 36 42 35-13v70H137Z"/>
- <path fill="#83a8be" d="M206 42l18 21 13 7 30 30-27-18-18-6 6-2-13-11-3 6-2-14-24 14zM410 73l13-13 9 3 28-21-18 25-12 2-11 8 3-7z"/>
- <path fill="#173853" d="M150 62l45 23 55 22 30 6 24 12 34-1 74-38 38-14 80-40v110H150z"/>
- <g fill="#0f2b43">${forest(186,292,127,24)}${forest(366,530,118,28)}<path d="M148 96l83 15 89 22 54-20h159v30H148Z"/></g>
- <path fill="url(#lake)" d="M150 133H530V210H150z"/>${ripples}
- <g fill="#07192a">${forest(480,537,145,113)}${forest(453,492,146,59)}
- <path d="M530 111l-45 12-33 15-40 4-47 14 32 4 12 10-10 6-41 7-32 14-42 13h246Z"/></g>
- <g transform="translate(364 104)">
- <path d="M0 49L3 32 18 25 30 5Q32 2 37 2H99Q104 2 104 7V49Z" fill="url(#paint)" stroke="#081423" stroke-width="2"/>
- <path d="M37 1v-4h53v4" fill="#081321"/><path d="M37-3h53" stroke="#d1e6ec"/>
- <path fill="#071728" d="M21 25L32 8h4v17zm19-17h15v17H40zM59 8h40v17H59zM1 40h104v10H1z"/>
- <path fill="#ffc271" d="M60 10h17v13H60zm19 0h18v13H79zM3 35l7-2v4H3z"/>
- <path d="M65 10l2 13h-7V10zm30 0h2v13h-7z" fill="#7f5440"/>
- <path d="M37 7v33m20-33v33m-9-11h6m8 0h5M14 22h8v6h-8z" fill="#192c3a" stroke="#132032"/>
- <path d="M1 42h104M9 38h93" stroke="#071624" stroke-width="2"/>
- <g fill="#03080f" stroke="#0c1625" stroke-width="3"><circle cx="21" cy="49" r="11"/><circle cx="85" cy="49" r="11"/></g>
- <g fill="#4d6072"><circle cx="21" cy="49" r="5"/><circle cx="85" cy="49" r="5"/></g></g>
- <path fill="#040f1d" d="M530 167l-28-10-39 4-44 3-18 6 23 6-47 12-72 22H530Z"/>
- `;
-}
 function title(label,ic,cls='',right=''){return `<div class="title"><span class="flex">${ic?icon(ic,cls):''}${label}</span>${right}</div>`}
 function val(x,unit,id=''){return `<div class="val"><span data-val="${id}">${x??'—'}</span><em>${unit}</em></div>`}
 function pair(a,b){return '<div class="metrics">'+[a,b].map(([label,...args])=>'<div><small>'+label+'</small>'+val(...args)+'</div>').join('')+'</div>'}
@@ -1439,7 +1406,7 @@ function card(key,html,to){
  return to?`<button class="panel ${key}" data-page="${to}">${html}</button>`:`<section class="panel ${key}">${html}</section>`;
 }
 function chargePage(){
- return card('chargeOnly batt '+(lost()?'off':mode==='low'?'low':''),gauge());
+ return card('chargeOnly batt '+(lost()?'off':mode==='low'?'low':''),gauge(),1);
 }
 function batterySummary(){
  const d=sample();
@@ -1448,7 +1415,7 @@ function batterySummary(){
  '<div class="meter"><i style="width:'+(d[3]??0)+'%"></i></div>'+pair(['Voltage',d[4]?.toFixed(2),'V','volts'],['Charger output',d[6]?.toFixed(1),'A','amps']),9);
 }
 function solar(link){
- return card('solar',landscape()+title('Solar input','solar','sun',link?icon('arrow','chev'):'')+val(sample()[5],'W','watts')+'<small>Today <b>'+(sample()[7]??'—')+' Wh</b></small>',link?2:0);
+ return card('solar',title('Solar input','solar','sun',link?icon('arrow','chev'):'')+val(sample()[5],'W','watts')+'<small>Today <b>'+(sample()[7]??'—')+' Wh</b></small>',link?2:0);
 }
 function data(m,r){
  const d=sample(),now=new Date(),t=now.getHours()+now.getMinutes()/60;
@@ -1505,9 +1472,9 @@ function detailPanel(isSolar,content){
  '<template id="more"><div class="sheet"><div class="row"><h2 id="heading">'+name+'</h2><button class="iconbtn" aria-label="Close" data-act="close">'+icon('x')+'</button></div>'+content+'</div></template>';
 }
 function powerPages(){
- const tabs=[[0,'Summary'],[9,'Charge'],[1,'Battery'],[2,'Solar']].map(([i,name])=>'<button data-page="'+i+'" aria-pressed="'+(page===i)+'">'+name+'</button>').join('');
+
  const body=page===0?'<div class="dash">'+batterySummary()+solar(true)+'</div>':page===9?chargePage():page===1?batteryPage():solarPage();
- return '<div class="energy"><div class="energyTabs" role="group" aria-label="Power pages">'+tabs+'</div>'+body+'</div>';
+ return '<div class="energy">'+body+'</div>';
 }
 function batteryPage(){
  const d=sample(),low=mode==='low',none=lost();
@@ -1543,11 +1510,11 @@ function phoneSettings(){
  group('Battery warning','sound',toggle('Low battery sound','sound',sound)+'<button class="action" data-act="beep">Test warning sound</button><small id="feedback" role="status">Plays on this device during the demo.</small>')+
  link(7,'Victron history','history')+link(8,'Bluetooth preview','bluetooth')+
  group('Demo controls','sliders','<p class="note">Battery, solar and climate show sample data. Level uses your iPhone sensors.</p><button class="action" data-act="demo">Choose demo</button><button class="action" data-act="reset">Reset demo</button>');
- return '<div class="settings">'+card('',display)+card('menu',menu)+'<div class="build">PULSE · 0.11<span id="offline">'+(offlineReady?' · Saved offline':'')+'</span></div></div>';
+ return '<div class="settings">'+card('',display)+card('menu',menu)+'<div class="build">PULSE · 0.12<span id="offline">'+(offlineReady?' · Saved offline':'')+'</span></div></div>';
 }
 function settingsPage(){
  if(!van)return phoneSettings();
- return '<div class="settings">'+card('',title('Display','van','cyan')+views()+styleLink()+nightHours()+'<label class="row" for="dim">Brightness <span id="pct">'+brightness+'%</span></label><input id="dim" type="range" min="40" max="100" step="5" value="'+brightness+'"><button class="action" data-act="demo">'+icon('sliders')+'Demo controls</button>')+card('',title('Warnings','sound','cyan')+toggle('Low battery sound','sound',sound)+'<button class="action" data-act="beep">'+icon('sound')+'Test warning sound</button><div class="note" id="feedback" role="status">Plays on this device while the demo is open. Check your volume before testing.</div><div class="note">PULSE · 0.11<br>Battery, solar and climate use sample data. Level uses your iPhone sensors.<br><button class="vswitch" data-page="7">Victron history →</button><button class="vswitch" data-page="8">Bluetooth preview →</button></div><button class="action" data-act="reset">Reset demo</button>')+'</div>';
+ return '<div class="settings">'+card('',title('Display','van','cyan')+views()+styleLink()+nightHours()+'<label class="row" for="dim">Brightness <span id="pct">'+brightness+'%</span></label><input id="dim" type="range" min="40" max="100" step="5" value="'+brightness+'"><button class="action" data-act="demo">'+icon('sliders')+'Demo controls</button>')+card('',title('Warnings','sound','cyan')+toggle('Low battery sound','sound',sound)+'<button class="action" data-act="beep">'+icon('sound')+'Test warning sound</button><div class="note" id="feedback" role="status">Plays on this device while the demo is open. Check your volume before testing.</div><div class="note">PULSE · 0.12<br>Battery, solar and climate use sample data. Level uses your iPhone sensors.<br><button class="vswitch" data-page="7">Victron history →</button><button class="vswitch" data-page="8">Bluetooth preview →</button></div><button class="action" data-act="reset">Reset demo</button>')+'</div>';
 }
 let lastHeader='',lastLayout='',lastTab=-1;
 const tabs=[0,5,6,3,4];
@@ -1663,7 +1630,7 @@ main.addEventListener('click',e=>{
  if(e.detail&&performance.now()<ignoreClickUntil){e.preventDefault();e.stopImmediatePropagation()}
 },true);
 document.addEventListener('click',e=>{
- 
+
  const b=e.target.closest('button');
  if(!b){if(e.target===modal){stopCapture();modal.close()}return}
  const d=b.dataset;
