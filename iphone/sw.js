@@ -1,7 +1,7 @@
 // Only cache this dashboard and its local assets. Never cache imports or other sites.
 const root=new URL('./',self.location.href);
 const prefix='pulse-phone:'+root.pathname+':';
-const version=prefix+'0.10.0';
+const version=prefix+'0.10.1';
 const home=new URL('index.html',root).href;
 const files=['manifest.webmanifest','pulse-180.png','pulse-192.png','pulse-512.png'].map(path=>new URL(path,root).href);
 async function storeApp(cache){

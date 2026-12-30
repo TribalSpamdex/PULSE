@@ -1463,7 +1463,7 @@ function detailPanel(isSolar,content){
  const name=isSolar?'Solar stats':'Battery health';
  const heading=right=>title(name,isSolar?'solar':'battery',isSolar?'sun':'cyan',right);
  if(van)return card(isSolar?'details tall':'details',heading()+content);
- const state=lost()?'Signal lost':isSolar?sample()[6].toFixed(1)+' A':sample()[8];
+ const state=isSolar?(lost()?'Signal lost':sample()[6].toFixed(1)+' A'):'';
  return '<button class="panel detailButton" data-act="details">'+heading('<span class="flex muted"><span data-val="'+(isSolar?'output':'stage')+'">'+state+'</span>'+icon('arrow','chev')+'</span>')+'</button>'+
  '<template id="more"><div class="sheet"><div class="row"><h2 id="heading">'+name+'</h2><button class="iconbtn" aria-label="Close" data-act="close">'+icon('x')+'</button></div>'+content+'</div></template>';
 }
