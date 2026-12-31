@@ -336,7 +336,7 @@ h2{font-size:21px;letter-spacing:-.035em}.options{display:grid;gap:7px}
 .bigAngles{display:grid;gap:16px;font-size:21px}
 .bigAngles strong{display:block;font-size:68px;line-height:1.04;font-variant-numeric:tabular-nums}
 .mounted .action{font-size:18px;min-height:50px}
-.mountSheet.sheet{display:flex;flex-direction:column;gap:14px;line-height:1.4}
+.mountSheet.sheet{-webkit-user-select:none;user-select:none;display:flex;flex-direction:column;gap:14px;line-height:1.4}
 .mountSheet select{background:var(--field);border:1px solid #ffffff36;color:white;padding:12px;border-radius:10px;font-size:18px}
 .mountSheet button:disabled{opacity:.4}
 .phone .bigAngles{grid-template-columns:1fr 1fr;font-size:16px}
@@ -758,9 +758,22 @@ function stopCapture(){
  if(capture)clearInterval(capture.timer);
  capture=null;
 }
+// Screen rotation can lag, or be locked. Resolve the physical top from gravity.
+function physicalRotation(x,y,r){
+ if(flat)return 0;
+ const a=Math.abs(x),b=Math.abs(y);
+ if(Math.max(a,b)<4||Math.abs(a-b)<1.5)return rotation<0?r:rotation;
+ return a>b?(x<0?1:3):(y>0?0:2);
+}
+function poseHint(v){
+ if(flat&&v[2]<=.85)return 'Flat mode needs the screen face up. For portrait, close this and switch to upright.';
+ if(!flat&&v[1]<=.4)return 'Stand the screen upright in its mount. For a phone lying face up, switch to flat mode.';
+ if(Math.abs(v[0])>=.25)return 'Straighten the screen side to side in its mount.';
+ return '';
+}
 function beginCapture(){
  stopCapture();
- const c=capture={start:performance.now(),r:rotation,points:[]};
+ const c=capture={start:performance.now(),r:-1,points:[],reason:"",motion:false};
  modal.innerHTML='<div class="sheet mountSheet"><h2 id="heading">Calibrating</h2><strong id="seconds" style="font-size:52px;text-align:center;color:#65e8de">3</strong><p id="progress">Hands off. Keep the van still.</p><button class="action" data-act="close">Cancel</button></div>';
  if(!modal.open)modal.showModal();
  c.timer=setInterval(()=>{
@@ -768,10 +781,13 @@ function beginCapture(){
   const now=performance.now(),elapsed=now-c.start;
   if(elapsed<3000){$('#seconds').textContent=Math.ceil((3000-elapsed)/1000);return}
   $('#seconds').textContent='…';
-  $('#progress').textContent='Averaging readings…';
-  c.points=c.points.filter(p=>now-p.t<2100);
+  const sparse=!lastValid||now-lastValid>550;
+  const hint=sparse?'Waiting for fresh motion readings…':c.reason;
+  $('#progress').textContent=hint||(c.motion?'Movement detected. Let the screen settle.':'Averaging readings…');
+  c.points=c.points.filter(p=>now-p.t<3100);
   const pts=c.points;
-  if(pts.length>=10&&now-pts[0].t>=1750&&now-pts[pts.length-1].t<200&&c.r===rotation){
+  if(pts.length>=8&&pts[pts.length-1].t-pts[0].t>=1750&&now-pts[pts.length-1].t<500&&c.r===rotation){
+   c.motion=true;
    const centre=vectorMean(pts);
    const kept=pts.filter(p=>dot(p.v,centre)>.99939);
    if(kept.length<pts.length*.92){
@@ -789,14 +805,14 @@ function beginCapture(){
     calibrated=true;shown=raw=[0,0];good=20;levelSource='phone';confirmed=now+1800;draw();return;
    }
   }
-  if(elapsed>5000)$('#progress').textContent='Filtering vibration…';
-  if(elapsed>9500)finishError('Check the position and keep still. Nothing was changed.');
+  if(elapsed>12000)finishError(sparse?'Motion readings stopped. Close this and enable motion again.':c.reason||(c.motion?'Movement detected. Rest the device in a fixed mount and try again.':'Too few motion readings. Keep PULSE open and try again.'));
  },100);
 }
 function finishError(message){
  stopCapture();$('#heading').textContent='Calibration paused';$('#seconds').textContent='';
  $('#progress').textContent=message;
- modal.querySelector('button').textContent='Close';
+ const close=modal.querySelector('button');close.textContent='Close';
+ close.insertAdjacentHTML('beforebegin','<button class="action" data-act="retryzero">Try again</button>');
 }
 let pendingFace=0, vibrationWindow=[];
 function vectorMean(points){
@@ -811,10 +827,11 @@ function smoothReading(v,now){
  const alpha=1-Math.exp(-dt/320);
  sampleUp=sampleUp?unit(average.map((x,i)=>sampleUp[i]+alpha*(x-sampleUp[i]))):average;
  if(capture&&now-capture.start>=3000){
-  if(capture.r===-1)capture.r=rotation;
-  if(Math.abs(v[0])<.25&&validPose(v)){
+  capture.reason=poseHint(v);
+  if(!capture.reason){
+   if(capture.r===-1)capture.r=rotation;
    const pts=capture.points;
-   if(pts.length&&now-pts[pts.length-1].t>250)pts.length=0;
+   if(pts.length&&now-pts[pts.length-1].t>550)pts.length=0;
    pts.push({t:now,v});
   }else capture.points=[];
  }
@@ -856,6 +873,7 @@ window.localTilt=(x,y,z,r)=>{
  }
  watchMotion(4000);
  lastValid=now;
+ r=physicalRotation(x,y,r);
  if(r!==rotation){
    if(capture&&capture.r!==-1)finishError('Screen rotated. Try again.');
    shown=null;confirmed=0;
@@ -1258,7 +1276,7 @@ const outdoor=(()=>{
    <div class="row">Today’s high <b>${range(today,true)}</b></div>
    ${list.length?`<svg viewBox="0 0 300 80" role="img" aria-label="Temperature over 24 hours" fill="var(--a)"><path stroke="currentColor" opacity=".12" d="M0 7H300M0 40H300M0 73H300"/><path stroke="var(--a)" fill="none" stroke-width="2.4" stroke-linejoin="round" d="${path}"/>${dots}</svg><small class="row">24h ago <span>${range(list,false)} – ${range(list,true)}</span> Now</small>`:''}`
  }
- function button(act,label){return `<button class="action" data-weather="${act}">${label}</button>`}
+ function button(act,label){return `<button class="action" data-meter-action="${act}">${label}</button>`}
  function paint(){
   const now=Date.now(),box=modal.open&&modal.querySelector('#weatherBody');
   if(!device&&box)preview(now);
@@ -1365,7 +1383,7 @@ function receive(e){
  const a=e.accelerationIncludingGravity;
  if(!a||![a.x,a.y,a.z].every(Number.isFinite))return;
  const sign=/iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1?-1:1;
- const angle=Number(window.orientation)||screen.orientation?.angle||0;
+ const angle=window.orientation??screen.orientation?.angle??0;
  const r=flat?0:((Math.round(angle/90)%4+4)%4);
  localTilt(a.x*sign,a.y*sign,a.z*sign,r);
 }
@@ -1633,11 +1651,11 @@ function phoneSettings(){
  group('Battery warning','sound',toggle('Low battery sound','sound',sound)+'<button class="action" data-act="beep">Test warning sound</button><small id="feedback" role="status">Plays on this device during the demo.</small>')+
  link(7,'Victron history','history')+link(8,'Bluetooth preview','bluetooth')+
  group('Demo controls','sliders','<p class="note">Battery, solar and climate show sample data. Level uses your iPhone sensors.</p><button class="action" data-act="demo">Choose demo</button><button class="action" data-act="reset">Reset demo</button>');
- return '<div class="settings">'+card('',display)+card('menu',menu)+'<div class="build">PULSE · 0.13<span id="offline">'+(offlineReady?' · Saved offline':'')+'</span></div></div>';
+ return '<div class="settings">'+card('',display)+card('menu',menu)+'<div class="build">PULSE · 0.14<span id="offline">'+(offlineReady?' · Saved offline':'')+'</span></div></div>';
 }
 function settingsPage(){
  if(!van)return phoneSettings();
- return '<div class="settings">'+card('',title('Display','van','cyan')+views()+styleLink()+meterLink()+nightHours()+'<label class="row" for="dim">Brightness <span id="pct">'+brightness+'%</span></label><input id="dim" type="range" min="40" max="100" step="5" value="'+brightness+'"><button class="action" data-act="demo">'+icon('sliders')+'Demo controls</button>')+card('',title('Warnings','sound','cyan')+toggle('Low battery sound','sound',sound)+'<button class="action" data-act="beep">'+icon('sound')+'Test warning sound</button><div class="note" id="feedback" role="status">Plays on this device while the demo is open. Check your volume before testing.</div><div class="note">PULSE · 0.13<br>Battery, solar and climate use sample data. Level uses your iPhone sensors.<br><button class="vswitch" data-page="7">Victron history →</button><button class="vswitch" data-page="8">Bluetooth preview →</button></div><button class="action" data-act="reset">Reset demo</button>')+'</div>';
+ return '<div class="settings">'+card('',title('Display','van','cyan')+views()+styleLink()+meterLink()+nightHours()+'<label class="row" for="dim">Brightness <span id="pct">'+brightness+'%</span></label><input id="dim" type="range" min="40" max="100" step="5" value="'+brightness+'"><button class="action" data-act="demo">'+icon('sliders')+'Demo controls</button>')+card('',title('Warnings','sound','cyan')+toggle('Low battery sound','sound',sound)+'<button class="action" data-act="beep">'+icon('sound')+'Test warning sound</button><div class="note" id="feedback" role="status">Plays on this device while the demo is open. Check your volume before testing.</div><div class="note">PULSE · 0.14<br>Battery, solar and climate use sample data. Level uses your iPhone sensors.<br><button class="vswitch" data-page="7">Victron history →</button><button class="vswitch" data-page="8">Bluetooth preview →</button></div><button class="action" data-act="reset">Reset demo</button>')+'</div>';
 }
 let lastHeader='',lastLayout='',lastTab=-1;
 const tabs=[0,5,6,3,4];
@@ -1758,7 +1776,7 @@ document.addEventListener('click',e=>{
  if(!b){if(e.target===modal){stopCapture();modal.close()}return}
  const d=b.dataset;
  if(d.act==='outside')return outdoor.open();
- if(d.weather)return outdoor.choose(d.weather);
+ if(d.meterAction)return outdoor.choose(d.meterAction);
 
  if(d.v)return vAction(d.v);
  if(d.vunit&&vDraft){vDraft.scale=+d.vunit;vMessage='';draw();return}
@@ -1798,11 +1816,12 @@ document.addEventListener('click',e=>{
  `<p>Park and check the van is level both ways with a spirit level. Keep the screen upright in its mount.</p><label for="direction">Which way does the screen face?</label><select id="direction">${['Rear doors','Windscreen','Right side','Left side'].map((v,i)=>'<option value="'+i+'" '+(i===facing?'selected':'')+'>'+v+'</option>').join('')}</select><small>Use the van’s left and right as you look towards the windscreen. </small><button class="action" data-act="mountzero">Start 3-second countdown</button>`:
  seg('sensor',[['sim','Demo'],['local','Built-in'],['phone','iPhone']],'local'))+'<button class="action" data-act="close">Cancel</button></div>';
  if(flat&&setup){modal.querySelector('p').textContent='Check the van is level in both directions. Lay the phone face up with the top towards the windscreen. Keep it steady on the same surface every time.';$('#direction').value='0';$('#direction').hidden=true;modal.querySelector('label').hidden=true;modal.querySelector('small').textContent='Avoid rocking on the camera bump.'}
- if(d.act==='setup'&&(flat||reference)){pendingFace=facing;beginCapture();return}
+ if(d.act==='setup'&&reference){pendingFace=facing;beginCapture();return}
  modal.showModal();paintLevel();return;
  }
  if(d.sensor)modal.close();
  if(d.sensor==='local' ||d.act==='localretry')return startLocal();
+ if(d.act==='retryzero'&&modal.open&&onboard&&page===6)return beginCapture();
  if(d.act==='mountzero'&&modal.open&&onboard&&page===6){
   pendingFace=+$('#direction').value;beginCapture();return;
  }
