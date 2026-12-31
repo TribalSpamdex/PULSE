@@ -614,6 +614,15 @@ dialog .option[aria-pressed=true]{color:var(--a)}
  #unit .dash .solar .val{font-size:38px}
  #unit .dash .solar small{font-size:13px}
 }
+dialog .sheet.weather{display:block;text-align:left}
+.weather #weatherBody{display:grid;gap:12px;padding:12px 0;line-height:1.4}
+.weather small{display:block;color:var(--muted);font-size:13px}
+.weather small.row{display:flex}
+.weather strong{font-size:clamp(40px,9vw,64px);line-height:1.1;letter-spacing:-.045em}
+.weather strong,.weather b,.weather .action,.meterBtn{color:var(--a)}
+.weather .action{width:100%;min-height:44px;white-space:normal}
+.weather svg[role=img]{width:100%;max-height:100px}
+.meterBtn{min-height:40px;gap:5px;font-weight:600}
 </style>
 </head>
 <body>
@@ -1182,6 +1191,120 @@ let mode=followClock?automaticPower():query.get('scene');
 let layout=['phone','van'].includes(query.get('view'))?query.get('view'):'auto';
 let page=Math.max(0,pages.findIndex(p=>p.toLowerCase()===location.hash.slice(1))),range=0,metric=0,tick=0,van=false,brightness=prefs.brightness,sound=prefs.sound,ctx;
 const modal=$('dialog'), main=$('#content');
+const outdoor=(()=>{
+ const device=window.PulseDevice?.outdoor?window.PulseDevice:null, key='pulse.outdoor.1', found=new Map(), day=86400000;
+ let id='', rows=[], reading=null, active=false, error='', started=0, saveError=false;
+ const valid=x=>/^([0-9A-F]{2}:){5}[0-9A-F]{2}$/.test(x);
+ if(device)try{
+  const data=JSON.parse(localStorage.getItem(key));
+  if(data&&valid(data.id)&&Array.isArray(data.rows)){id=data.id;rows=data.rows.filter(r=>Array.isArray(r)&&r.length===4&&r.every(Number.isFinite))}
+ }catch{}
+ function save(){try{localStorage.setItem(key,JSON.stringify({id,rows}));saveError=false}catch{saveError=true}}
+ function log(r){
+  reading=r;
+  const last=rows.at(-1), bucket=Math.floor(r.time/300000);
+  if(last&&Math.floor(last[0]/300000)===bucket){
+   if(last[1]===r.t)return;
+   last[1]=r.t;last[2]=Math.min(last[2],r.t);last[3]=Math.max(last[3],r.t)
+  }else rows.push([r.time,r.t,r.t,r.t]);
+  rows=rows.filter(a=>a[0]>=r.time-day*1.5&&a[0]<=r.time);save()
+ }
+ const unpack=x=>Uint8Array.from(atob(x),c=>c.charCodeAt(0));
+ window.outdoorFrame=(addr,service,manufacturer)=>{
+  if(!active||!valid(addr)||(id&&id!==addr))return;
+  const now=Date.now(), s=unpack(service), m=unpack(manufacturer);
+  let f=found.get(addr)||{};
+  if(s.length){
+   if((s[0]&127)!==119){found.delete(addr);return}
+   f.model=now;
+   if(s.length>=3&&(s[2]&127)<=100)f.bat=s[2]&127
+  }
+  if(m.length>=11){
+   const part=m[8]&15,h=m[10]&127,t=((m[9]&127)+part/10)*(m[9]&128?1:-1);
+   if(part>9||h>100||t< -40||t>80)return;
+   f.sample={time:now,t,h}
+  }
+  found.set(addr,f);
+  if(f.model==null||now-f.model>60000||!f.sample||now-f.sample.time>10000||f.used===f.sample.time)return;
+  f.used=f.sample.time;f.r={...f.sample,bat:f.bat};
+  if(id)log(f.r);
+  paint()
+ };
+ window.outdoorError=msg=>{active=false;reading=null;error=msg;paint()};
+ function start(){
+  if(!device)return;
+  error='';started=Date.now();active=true;found.clear();device.outdoor(true);paint()
+ }
+ function stop(){if(active)device.outdoor(false);active=false;found.clear()}
+ function preview(now){
+  rows=Array.from({length:289},(_,i)=>{const t=environment(1,(288-i)/12)[0];return [now-(288-i)*300000,t,t,t]});
+  const [t,h]=environment(1);reading={time:now,t,h,bat:94}
+ }
+ const temp=t=>t.toFixed(1)+'°C';
+ function stats(now){
+  const midnight=new Date(now),night=new Date(now);
+  midnight.setHours(0,0,0,0);if(night.getHours()<20)night.setDate(night.getDate()-1);
+  night.setHours(20,0,0,0);const end=new Date(night);end.setDate(end.getDate()+1);end.setHours(8);
+  const list=rows.filter(a=>a[0]>=now-day&&a[0]<=now), today=list.filter(a=>a[0]>=midnight), overnight=rows.filter(a=>a[0]>=night&&a[0]<end&&a[0]<=now);
+  const range=(arr,high)=>arr.length?temp((high?Math.max:Math.min)(...arr.map(a=>a[high?3:2]))):'—';
+  const values=list.map(a=>a[1]),hi=Math.max(...values),lo=Math.min(...values);
+  let path='',dots='';
+  list.forEach(([time,t],i)=>{
+   const x=(3+294*(1-(now-time)/day)).toFixed(2),y=(hi===lo?40:73-66*(t-lo)/(hi-lo)).toFixed(2);
+   path+=(i&&time-list[i-1][0]<610000?'L':'M')+x+' '+y;
+   if(!i||i===list.length-1||time-list[i-1][0]>=610000)dots+=`<circle cx="${x}" cy="${y}" r="2.6"/>`
+  });
+  return `<div class="row"><span>Overnight low<small>20:00 – 08:00</small></span><b>${range(overnight,false)}</b></div>
+   <div class="row">Today’s high <b>${range(today,true)}</b></div>
+   ${list.length?`<svg viewBox="0 0 300 80" role="img" aria-label="Temperature over 24 hours" fill="var(--a)"><path stroke="currentColor" opacity=".12" d="M0 7H300M0 40H300M0 73H300"/><path stroke="var(--a)" fill="none" stroke-width="2.4" stroke-linejoin="round" d="${path}"/>${dots}</svg><small class="row">24h ago <span>${range(list,false)} – ${range(list,true)}</span> Now</small>`:''}`
+ }
+ function button(act,label){return `<button class="action" data-weather="${act}">${label}</button>`}
+ function paint(){
+  const now=Date.now(),box=modal.open&&modal.querySelector('#weatherBody');
+  if(!device&&box)preview(now);
+  const live=reading&&now-reading.time<60000&&now>=reading.time?reading:null;
+  const frost=live&&live.t<=0;
+  document.querySelectorAll('[data-meter]').forEach(el=>{el.textContent=id?(live?(frost?'❄ ':'')+temp(live.t):'Outside —'):'SwitchBot'});
+  if(!box)return;
+  let html='';
+  if(!device||id){
+   const status=!device?'Preview · live readings in the Android app':error||(live?'Live · '+id.slice(-5):reading?'Signal lost · '+id.slice(-5):'Waiting for meter · '+id.slice(-5));
+   html=`<small>${status}</small><strong>${live?temp(live.t):'— °C'}</strong>${frost?'<b>❄ Frost risk</b>':''}
+    <div class="row">Humidity <b>${live?live.h+'%':'—'}</b></div>
+    <div class="row">Meter battery <b>${live?.bat!=null?live.bat+'%':'—'}</b></div>${stats(now)}
+    <small>${saveError?'Storage unavailable. ':''}Android records while PULSE is open and the meter is in range.</small>`;
+   if(device)html+=(!live?button('retry','Retry scan'):'')+button('forget','Forget meter & clear history')
+  }else{
+   const meters=[...found].filter(([,f])=>f.r&&now-f.r.time<30000);
+   html=`<p>SwitchBot Outdoor Meter · W3400010</p><small>Power up the meter nearby. Allow Nearby devices, then select your meter. No hub or pairing code needed.</small>`;
+   if(active&&now-started>45000&&!meters.length){stop();error='No meter found. Check Bluetooth and the batteries.'}
+   html+=error?`<p>${error}</p>`:'';
+   html+=active?(meters.length?meters.map(([addr,f])=>button(addr,'Use '+addr.slice(-8)+' · '+temp(f.r.t)+' · '+f.r.h+'%')).join(''):'<p>Looking for meters…</p>'):button('scan','Scan for SwitchBot')
+  }
+  if(box.innerHTML!==html&&box.dataset.last!==html){box.dataset.last=html;box.innerHTML=html}
+ }
+ function open(){
+  modal.innerHTML=`<div class="sheet weather"><div class="row"><h2 id="heading">Outside · SwitchBot</h2><button class="iconbtn" aria-label="Close" data-act="close">${icon('x')}</button></div><div id="weatherBody"></div></div>`;
+  modal.showModal();modal.scrollTop=0;paint()
+ }
+ function choose(act){
+  if(act==='scan'||act==='retry')return start();
+  if(act==='forget'){
+   if(!confirm('Forget this SwitchBot and erase its temperature history?'))return;
+   stop();id='';reading=null;rows=[];error='';save()
+  }else if(found.get(act)?.r&&Date.now()-found.get(act).r.time<30000){
+   id=act;log(found.get(id).r)
+  }
+  paint()
+ }
+ modal.addEventListener('close',()=>{if(!id&&active)stop()});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden){reading=null;found.clear()}else paint()});
+ setInterval(()=>{if(id||active)paint()},3000);
+ if(id)start();
+ return {open,choose,paint}
+})();
+function meterLink(){return `<button class="row skinLink" data-act="outside"><span class="flex">${icon('climate','cyan')}SwitchBot Outdoor Meter</span>${icon('arrow','chev')}</button>`}
+
 modal.addEventListener('close',()=>{if(!modal.open)modal.replaceChildren()});
 let offlineReady=false;
 async function prepareApp(){
@@ -1506,15 +1629,15 @@ function phoneSettings(){
  const link=(page,name,ic)=>'<button class="row" data-page="'+page+'"><span class="flex">'+icon(ic,'cyan')+name+'</span>'+icon('arrow','chev')+'</button>';
  const group=(name,ic,content)=>'<details><summary class="row"><span class="flex">'+icon(ic,'cyan')+name+'</span>'+icon('arrow','chev')+'</summary><div>'+content+'</div></details>';
  const display=title('Display','phone','cyan')+views()+'<label class="row" for="dim">Brightness <span id="pct">'+brightness+'%</span></label><input id="dim" type="range" min="40" max="100" step="5" value="'+brightness+'">';
- const menu=styleLink()+group('Automatic dimming','moon',nightHours())+
+ const menu=styleLink()+meterLink()+group('Automatic dimming','moon',nightHours())+
  group('Battery warning','sound',toggle('Low battery sound','sound',sound)+'<button class="action" data-act="beep">Test warning sound</button><small id="feedback" role="status">Plays on this device during the demo.</small>')+
  link(7,'Victron history','history')+link(8,'Bluetooth preview','bluetooth')+
  group('Demo controls','sliders','<p class="note">Battery, solar and climate show sample data. Level uses your iPhone sensors.</p><button class="action" data-act="demo">Choose demo</button><button class="action" data-act="reset">Reset demo</button>');
- return '<div class="settings">'+card('',display)+card('menu',menu)+'<div class="build">PULSE · 0.12<span id="offline">'+(offlineReady?' · Saved offline':'')+'</span></div></div>';
+ return '<div class="settings">'+card('',display)+card('menu',menu)+'<div class="build">PULSE · 0.13<span id="offline">'+(offlineReady?' · Saved offline':'')+'</span></div></div>';
 }
 function settingsPage(){
  if(!van)return phoneSettings();
- return '<div class="settings">'+card('',title('Display','van','cyan')+views()+styleLink()+nightHours()+'<label class="row" for="dim">Brightness <span id="pct">'+brightness+'%</span></label><input id="dim" type="range" min="40" max="100" step="5" value="'+brightness+'"><button class="action" data-act="demo">'+icon('sliders')+'Demo controls</button>')+card('',title('Warnings','sound','cyan')+toggle('Low battery sound','sound',sound)+'<button class="action" data-act="beep">'+icon('sound')+'Test warning sound</button><div class="note" id="feedback" role="status">Plays on this device while the demo is open. Check your volume before testing.</div><div class="note">PULSE · 0.12<br>Battery, solar and climate use sample data. Level uses your iPhone sensors.<br><button class="vswitch" data-page="7">Victron history →</button><button class="vswitch" data-page="8">Bluetooth preview →</button></div><button class="action" data-act="reset">Reset demo</button>')+'</div>';
+ return '<div class="settings">'+card('',title('Display','van','cyan')+views()+styleLink()+meterLink()+nightHours()+'<label class="row" for="dim">Brightness <span id="pct">'+brightness+'%</span></label><input id="dim" type="range" min="40" max="100" step="5" value="'+brightness+'"><button class="action" data-act="demo">'+icon('sliders')+'Demo controls</button>')+card('',title('Warnings','sound','cyan')+toggle('Low battery sound','sound',sound)+'<button class="action" data-act="beep">'+icon('sound')+'Test warning sound</button><div class="note" id="feedback" role="status">Plays on this device while the demo is open. Check your volume before testing.</div><div class="note">PULSE · 0.13<br>Battery, solar and climate use sample data. Level uses your iPhone sensors.<br><button class="vswitch" data-page="7">Victron history →</button><button class="vswitch" data-page="8">Bluetooth preview →</button></div><button class="action" data-act="reset">Reset demo</button>')+'</div>';
 }
 let lastHeader='',lastLayout='',lastTab=-1;
 const tabs=[0,5,6,3,4];
@@ -1634,6 +1757,9 @@ document.addEventListener('click',e=>{
  const b=e.target.closest('button');
  if(!b){if(e.target===modal){stopCapture();modal.close()}return}
  const d=b.dataset;
+ if(d.act==='outside')return outdoor.open();
+ if(d.weather)return outdoor.choose(d.weather);
+
  if(d.v)return vAction(d.v);
  if(d.vunit&&vDraft){vDraft.scale=+d.vunit;vMessage='';draw();return}
  if(d.act==='climateDemo'){modal.close();changePage(5);syncUrl();return draw()}
