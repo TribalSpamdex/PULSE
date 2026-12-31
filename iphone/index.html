@@ -623,6 +623,47 @@ dialog .sheet.weather{display:block;text-align:left}
 .weather .action{width:100%;min-height:44px;white-space:normal}
 .weather svg[role=img]{width:100%;max-height:100px}
 .meterBtn{min-height:40px;gap:5px;font-weight:600}
+#unit .mounted.leveller{height:100%;min-height:0;grid-template-rows:minmax(0,1fr);gap:8px}
+.phone #unit .mounted.leveller{grid-template-rows:minmax(0,1fr) auto}
+#unit .mounted .levelbox{min-height:0;justify-content:center;gap:12px;padding:8px}
+#unit .mounted .guide{min-height:0}
+#unit .mounted #status{font-size:clamp(19px,3.1vw,28px);line-height:1.15}
+#unit .mounted .action{min-height:44px;padding:7px 5px;font-size:15px;color:var(--a)}
+#unit .mounted :is([data-act=setup],[data-act=localretry]){background:var(--a);color:#090c10;font-weight:700;border-radius:15px}
+#unit .mounted .facePick{display:flex;align-items:center;justify-content:center;gap:8px;color:var(--muted);font-size:14px}
+.facePick select{font:inherit;font-size:16px;font-weight:600;min-height:40px;max-width:58%;padding:3px;color:var(--a);background:transparent;border:0}
+.facePick option{background:#111}
+#unit .mounted .zeroHelp{font-size:14px;line-height:1.35;color:var(--muted);margin:0}
+#unit .mounted .guide #rampTip:empty{display:none}
+#unit .mounted .guide #rampCount{color:var(--a)}
+dialog .sheet.zeroWait{display:grid;grid-template-columns:1fr;text-align:center;justify-items:center;gap:9px;padding:16px}
+.zeroWait #seconds{color:var(--a);font-size:32px;font-weight:650;line-height:1}
+.zeroWait #seconds:empty{display:none}
+.zeroWait #progress{margin:0;font-size:16px}
+.zeroWait .action{min-height:44px;margin:0;padding:8px 20px}
+.zeroWait .zeroButtons{display:flex;gap:14px}
+@media(max-height:640px){
+ #unit .mounted .levelbox{gap:6px;padding:3px}
+ #unit .mounted .guide small{font-size:13px}
+ #unit .mounted .bigAngles strong{font-size:24px}
+}
+@media(orientation:landscape) and (max-height:510px){
+ .phone #unit:has(.mounted){grid-template-rows:36px minmax(0,1fr) 46px}
+ .phone #unit:has(.mounted) #content{padding:0 10px 2px}
+ .phone #unit .mounted.leveller{grid-template: minmax(0,1fr) / minmax(0,1fr) minmax(295px,1.08fr)}
+ .phone #unit .mounted .levelbox{gap:3px;padding:1px}
+ .phone #unit .mounted .bigAngles strong{font-size:20px}
+ .phone #unit .mounted #status{font-size:18px}
+ .phone #unit .mounted .guide #rampCount{font-size:11px}
+ .phone #unit .mounted .action{min-height:40px;font-size:14px}
+ .phone #unit .mounted .facePick select{min-height:34px}
+ .phone #unit:has(.mounted) nav button{font-size:12px;min-height:0;gap:3px}
+ .phone #unit:has(.mounted) nav svg{width:18px;height:18px}
+}
+@media(orientation:landscape) and (max-height:310px){
+ .phone #unit .mounted .guide #rampTip{display:none}
+ .phone #unit .mounted .bigAngles>div{display:flex;align-items:center;justify-content:center;gap:4px;font-size:11px}
+}
 </style>
 </head>
 <body>
@@ -774,13 +815,13 @@ function poseHint(v){
 function beginCapture(){
  stopCapture();
  const c=capture={start:performance.now(),r:-1,points:[],reason:"",motion:false};
- modal.innerHTML='<div class="sheet mountSheet"><h2 id="heading">Calibrating</h2><strong id="seconds" style="font-size:52px;text-align:center;color:#65e8de">3</strong><p id="progress">Hands off. Keep the van still.</p><button class="action" data-act="close">Cancel</button></div>';
+ modal.innerHTML='<div class="sheet mountSheet zeroWait"><h2 id="heading">Setting level</h2><strong id="seconds">2</strong><p id="progress">Keep the mount still.</p><div class="zeroButtons"><button class="action" data-act="close">Cancel</button></div></div>';
  if(!modal.open)modal.showModal();
  c.timer=setInterval(()=>{
   if(!modal.open||document.hidden||page!==6||!onboard||capture!==c)return stopCapture();
   const now=performance.now(),elapsed=now-c.start;
-  if(elapsed<3000){$('#seconds').textContent=Math.ceil((3000-elapsed)/1000);return}
-  $('#seconds').textContent='…';
+  if(elapsed<1500){$('#seconds').textContent=Math.ceil((1500-elapsed)/1000);return}
+  $('#seconds').textContent=Math.min(100,Math.round((now-(c.points[0]?.t??now))/17.5))+'%';
   const sparse=!lastValid||now-lastValid>550;
   const hint=sparse?'Waiting for fresh motion readings…':c.reason;
   $('#progress').textContent=hint||(c.motion?'Movement detected. Let the screen settle.':'Averaging readings…');
@@ -801,7 +842,7 @@ function beginCapture(){
    if(spread<.00023&&drift>.999965){
     try{localStorage.setItem(refKey(),JSON.stringify({u:mean,r:rotation,f:pendingFace}))}
     catch{finishError('Could not save. Check local storage.');return}
-    stopCapture();modal.close();reference=sampleUp=mean;facing=pendingFace;
+    stopCapture();modal.close();reference=sampleUp=mean;facing=pendingFace;faceChoice=null;
     calibrated=true;shown=raw=[0,0];good=20;levelSource='phone';confirmed=now+1800;draw();return;
    }
   }
@@ -809,7 +850,7 @@ function beginCapture(){
  },100);
 }
 function finishError(message){
- stopCapture();$('#heading').textContent='Calibration paused';$('#seconds').textContent='';
+ stopCapture();$('#heading').textContent='Level not saved';$('#seconds').textContent='';
  $('#progress').textContent=message;
  const close=modal.querySelector('button');close.textContent='Close';
  close.insertAdjacentHTML('beforebegin','<button class="action" data-act="retryzero">Try again</button>');
@@ -826,7 +867,7 @@ function smoothReading(v,now){
  const average=vectorMean(vibrationWindow);
  const alpha=1-Math.exp(-dt/320);
  sampleUp=sampleUp?unit(average.map((x,i)=>sampleUp[i]+alpha*(x-sampleUp[i]))):average;
- if(capture&&now-capture.start>=3000){
+ if(capture&&now-capture.start>=1500){
   capture.reason=poseHint(v);
   if(!capture.reason){
    if(capture.r===-1)capture.r=rotation;
@@ -854,7 +895,8 @@ function watchMotion(ms){
  clearTimeout(motionTimeout);
  motionTimeout=setTimeout(()=>failMotion(onboard?'No motion data. Check Safari permissions and retry.':'No fresh motion data. Check Bluefruit Connect and retry.'),ms);
 }
-let facing=0;
+let facing=0,faceChoice=null;
+document.addEventListener('change',e=>{if(e.target.id==='direction'){faceChoice=+e.target.value;draw()}});
 let onboard=true, sampleUp=null, reference=null, rotation=-1, good=0;
 const dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0);
 const unit=a=>a.map(x=>x/Math.hypot(...a));
@@ -918,7 +960,7 @@ function oldOrientation(e){
  if(state!==levelSource)draw();else paintLevel();
 }
 function levelPage(){
- const simulated=levelSource==='sim',ready=levelSource==='phone',missing=levelSource==='error';
+ const simulated=levelSource==='sim',ready=levelSource==='phone'&&(!onboard||faceChoice==null||faceChoice===facing),missing=levelSource==='error';
  const source=simulated?'Simulation':onboard?'Built-in':ready?'iPhone BLE':missing?'Unavailable':'Phone';
  const body=`<div class="instrument">
  <svg viewBox="0 0 330 246" aria-label="Two-axis spirit level. The bubble moves towards the high side." role="img">
@@ -938,7 +980,15 @@ function levelPage(){
  if(onboard&&!simulated){
  if(!started)return '<div class="leveller mounted">'+card('scope',body)+card('levelbox','<div id="status"></div><p>'+(notice||'Park first. Allow motion access to use this iPhone as a spirit level.')+'</p><button class="action" data-act="localretry">Enable motion</button>')+'</div>';
  const axes=['pitch','roll'].map((k,i)=>`<div><span id="axisText${i}">${i?'Left / right':'Front / rear'}</span><strong><b data-val="${k}">—</b>°</strong></div>`).join('');
- return '<div class="leveller mounted">'+card('scope',body)+card('levelbox',(!flat&&reference?'<button style="color:#9ad7e8;padding:6px" data-act="direction">Facing '+['rear','front','right','left'][facing]+' ▾</button>':'')+'<div class="guide"><div id="rampCount">PARKED CHECK</div><div id="status" role="status"></div><small id="rampTip"></small></div><div class="bigAngles">'+axes+'</div><small class="forward">Left and right as you face the windscreen</small>'+(missing?'<p class="note">'+notice+'</p>':'')+'<div class="flex"><button class="action" data-act="'+(missing?'localretry':'setup')+'">'+(missing?'Retry':'Calibrate')+'</button><button class="action" data-act="sources">Switch to '+(flat?'upright':'flat')+'</button></div>')+'</div>';
+ const facingControl=flat?'':`<label class="facePick">Screen faces<select aria-label="Screen faces" id="direction">${['Rear doors','Windscreen','Right side','Left side'].map((v,i)=>'<option value="'+i+'" '+(i===(faceChoice??facing)?'selected':'')+'>'+v+'</option>').join('')}</select></label>`;
+ const hint=flat?'Phone face up, top towards windscreen.':'Keep the screen upright in its mount.';
+ const info=missing?notice:!ready?'Check the parked van is level first. '+hint:'';
+ const controls=`<div class="guide"><div id="rampCount">${ready?'PARKED CHECK':''}</div><div id="status" role="status"></div><small id="rampTip"></small></div>
+ ${ready?'<div class="bigAngles">'+axes+'</div>':''}
+ ${info?'<p class="zeroHelp">'+info+'</p>':''}
+ ${missing?'':facingControl}
+ <div class="flex"><button class="action" data-act="${missing?'localretry':'setup'}">${missing?'Retry':ready?'Recalibrate':'Calibrate'}</button><button class="action" data-act="sources">Switch to ${flat?'upright':'flat'}</button></div>`;
+ return '<div class="leveller mounted">'+card('scope',body)+card('levelbox',controls)+'</div>';
  }
  const dial=title('Van leveller','level','cyan','<small id="source">'+source+'</small>')+body+
  pair(['Front / rear','—','°','pitch'],['Left / right','—','°','roll']);
@@ -992,7 +1042,8 @@ function paintLevel(){
  if(onboard&&levelSource!=='sim'){
 
 
-  if(!value){steadySince=null;status.textContent=({position:flat?'Lay phone face up':'Stand phone upright',uncalibrated:'Calibrate to begin',unstable:'Hold still and check mounting',moved:'Check mount',error:'Sensor unavailable'})[levelSource]||'Reading sensor…';return}
+  if(value&&faceChoice!=null&&faceChoice!==facing){status.textContent='Recalibrate for this direction';return}
+  if(!value){steadySince=null;status.textContent=({position:flat?'Lay phone face up':'Stand phone upright',uncalibrated:'Ready to calibrate',unstable:'Hold still and check mounting',moved:'Check mount',error:'Sensor unavailable'})[levelSource]||'Reading sensor…';return}
  }
  if(!value){
   status.textContent=levelSource==='flat'?'Lay the iPhone face up':levelSource==='error'?'No sensor reading':'Starting Bluetooth…';
@@ -1414,7 +1465,7 @@ addEventListener('resize',()=>{
  if(wasVan!==van&&(page<=2||page===9||page===4))draw();
 });
 function header(){
- if(page===6){$('.head').innerHTML='<div class="brand">PULSE</div><span>'+(flat?'Flat · top forward':'Upright')+'</span><time id="clock">'+timeText(new Date())+'</time>';return}
+ if(page===6){$('.head').innerHTML='<div class="brand">PULSE</div><span>'+(flat?'Flat · 0.15':'Upright · 0.15')+'</span><time id="clock">'+timeText(new Date())+'</time>';return}
  if(page===8){
   $('.head').innerHTML=`<div class="brand"><svg viewBox="0 0 48 32" fill="none"><path pathLength="100" d="M2 17H12L19 3 26 29 33 11 37 17H46" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.5"/></svg>PULSE</div>
    <div class="actions"><span class="flex cyan">${icon('bluetooth')}<span class="wide">SmartSolar 75/15</span></span>
@@ -1651,11 +1702,11 @@ function phoneSettings(){
  group('Battery warning','sound',toggle('Low battery sound','sound',sound)+'<button class="action" data-act="beep">Test warning sound</button><small id="feedback" role="status">Plays on this device during the demo.</small>')+
  link(7,'Victron history','history')+link(8,'Bluetooth preview','bluetooth')+
  group('Demo controls','sliders','<p class="note">Battery, solar and climate show sample data. Level uses your iPhone sensors.</p><button class="action" data-act="demo">Choose demo</button><button class="action" data-act="reset">Reset demo</button>');
- return '<div class="settings">'+card('',display)+card('menu',menu)+'<div class="build">PULSE · 0.14<span id="offline">'+(offlineReady?' · Saved offline':'')+'</span></div></div>';
+ return '<div class="settings">'+card('',display)+card('menu',menu)+'<div class="build">PULSE · 0.15<span id="offline">'+(offlineReady?' · Saved offline':'')+'</span></div></div>';
 }
 function settingsPage(){
  if(!van)return phoneSettings();
- return '<div class="settings">'+card('',title('Display','van','cyan')+views()+styleLink()+meterLink()+nightHours()+'<label class="row" for="dim">Brightness <span id="pct">'+brightness+'%</span></label><input id="dim" type="range" min="40" max="100" step="5" value="'+brightness+'"><button class="action" data-act="demo">'+icon('sliders')+'Demo controls</button>')+card('',title('Warnings','sound','cyan')+toggle('Low battery sound','sound',sound)+'<button class="action" data-act="beep">'+icon('sound')+'Test warning sound</button><div class="note" id="feedback" role="status">Plays on this device while the demo is open. Check your volume before testing.</div><div class="note">PULSE · 0.14<br>Battery, solar and climate use sample data. Level uses your iPhone sensors.<br><button class="vswitch" data-page="7">Victron history →</button><button class="vswitch" data-page="8">Bluetooth preview →</button></div><button class="action" data-act="reset">Reset demo</button>')+'</div>';
+ return '<div class="settings">'+card('',title('Display','van','cyan')+views()+styleLink()+meterLink()+nightHours()+'<label class="row" for="dim">Brightness <span id="pct">'+brightness+'%</span></label><input id="dim" type="range" min="40" max="100" step="5" value="'+brightness+'"><button class="action" data-act="demo">'+icon('sliders')+'Demo controls</button>')+card('',title('Warnings','sound','cyan')+toggle('Low battery sound','sound',sound)+'<button class="action" data-act="beep">'+icon('sound')+'Test warning sound</button><div class="note" id="feedback" role="status">Plays on this device while the demo is open. Check your volume before testing.</div><div class="note">PULSE · 0.15<br>Battery, solar and climate use sample data. Level uses your iPhone sensors.<br><button class="vswitch" data-page="7">Victron history →</button><button class="vswitch" data-page="8">Bluetooth preview →</button></div><button class="action" data-act="reset">Reset demo</button>')+'</div>';
 }
 let lastHeader='',lastLayout='',lastTab=-1;
 const tabs=[0,5,6,3,4];
@@ -1808,23 +1859,14 @@ document.addEventListener('click',e=>{
  if(d.zone!==undefined)zone=+d.zone;
  if(d.climate!==undefined)climateMetric=+d.climate;
  if(d.weather!==undefined)climatePreset=+d.weather;
- if(d.act==='sources'){flat=!flat;if(started)return startLocal();return draw()}
+ if(d.act==='sources'){faceChoice=null;flat=!flat;if(started)return startLocal();return draw()}
  if(d.act==='localretry')return begin();
- if(d.act==='setup'||d.act==='direction'){
- const setup=d.act!=='sources';
- modal.innerHTML='<div class="sheet mountSheet"><h2 id="heading">'+(setup?'Calibrate':'Level source')+'</h2>'+(setup?
- `<p>Park and check the van is level both ways with a spirit level. Keep the screen upright in its mount.</p><label for="direction">Which way does the screen face?</label><select id="direction">${['Rear doors','Windscreen','Right side','Left side'].map((v,i)=>'<option value="'+i+'" '+(i===facing?'selected':'')+'>'+v+'</option>').join('')}</select><small>Use the van’s left and right as you look towards the windscreen. </small><button class="action" data-act="mountzero">Start 3-second countdown</button>`:
- seg('sensor',[['sim','Demo'],['local','Built-in'],['phone','iPhone']],'local'))+'<button class="action" data-act="close">Cancel</button></div>';
- if(flat&&setup){modal.querySelector('p').textContent='Check the van is level in both directions. Lay the phone face up with the top towards the windscreen. Keep it steady on the same surface every time.';$('#direction').value='0';$('#direction').hidden=true;modal.querySelector('label').hidden=true;modal.querySelector('small').textContent='Avoid rocking on the camera bump.'}
- if(d.act==='setup'&&reference){pendingFace=facing;beginCapture();return}
- modal.showModal();paintLevel();return;
+ if(d.act==='setup'&&onboard&&page===6){
+  pendingFace=flat?0:Number($('#direction')?.value??facing);beginCapture();return;
  }
  if(d.sensor)modal.close();
  if(d.sensor==='local' ||d.act==='localretry')return startLocal();
  if(d.act==='retryzero'&&modal.open&&onboard&&page===6)return beginCapture();
- if(d.act==='mountzero'&&modal.open&&onboard&&page===6){
-  pendingFace=+$('#direction').value;beginCapture();return;
- }
  if(d.act==='mountreset'){localStorage.removeItem((flat?'flatRef':'mountRef'));return startLocal()}
  if(d.sensor==='phone'||d.act==='sensor')return startMotion();
  if(d.sensor==='sim')leaveLevel();
