@@ -756,6 +756,204 @@ dialog .sheet.zeroWait{display:grid;grid-template-columns:1fr;text-align:center;
  .phone #unit .dash .solar .val{font-size:38px}
  .phone #unit .dash .solar .horizon{width:41%;right:4%}
 }
+/* PULSE 0.22. One set of optical layers for either display. */
+:root{
+ --line:#c1e6ff1d;--muted:#acbdcf;--sun:#ffcb83;
+ --frost:linear-gradient(142deg,#e6fcff1c,transparent 35%,#b4d6ff04 61%,#afcfff09),
+   linear-gradient(171deg,#142637b8,#08121fe8 68%,#0c1927e0);
+ --bevel:inset 0 1px 0 #ffffff25,inset 0 -1px 1px #a5c4ff0b,inset 0 0 24px #b9e9ff04,0 6px 18px #0004;
+ --control:linear-gradient(170deg,#cbeaff18,transparent),#132332aa;--field:#060d16ae;
+}
+body{background:#03080e}
+#unit{background:radial-gradient(ellipse 68% 70% at 0 13%,#1252737a,transparent 80%),
+ radial-gradient(ellipse 65% 65% at 98% 85%,#143d636e,transparent 82%),
+ radial-gradient(ellipse 60% 88% at 77% -20%,#3b526958,transparent 75%),#040a11}
+#unit .head:after,#unit nav:before,#unit .dash:before,.van #unit .power:before{display:none}
+#unit .head .brand{font-size:23px;font-weight:710;letter-spacing:.22em;color:#f6fbff}
+#unit .head .brand svg{filter:drop-shadow(0 0 5px #27daff59)}
+#unit .head .demo,#unit .head .signalBtn,#unit .head .meterBtn,.levelLabel{
+ display:flex;align-items:center;gap:6px;border:1px solid #b1f1ff38;border-top-color:#c0f1ff57;
+ border-radius:40px;padding:0 15px;min-height:36px;height:36px;
+ background:linear-gradient(155deg,#c6eeff13,#a7e9ff03),#06131e80;
+ box-shadow:inset 0 1px #ffffff0e,0 3px 9px #0002;font-size:15px;font-weight:550;color:var(--a)}
+#unit .head .demo{color:var(--sun);border-color:#ffd19545}
+#unit .head .meterBtn{margin-left:auto;color:#ccdfec}
+#unit .head .meterBtn svg{color:var(--a)}
+#unit .clock{letter-spacing:.025em}
+.van #unit .head{gap:10px;padding:0 26px}
+.van #unit .head .actions{gap:22px}
+.van #unit{grid-template-rows:72px 441px 87px}
+.van #content{padding:0 20px 6px}
+.phone #unit .head .brand{font-size:18px;gap:7px}
+.phone #unit .head .brand svg{width:32px}
+.phone #unit .head .actions .clock{display:flex;font-size:14px}
+.phone #unit .head .actions{gap:12px}
+.phone #unit .head .actions .clock svg{display:none}
+.phone #unit .head .demo,.phone #unit .head .signalBtn,.phone #unit .levelLabel{font-size:13px;height:32px;min-height:32px;padding:0 10px;gap:4px}
+.phone #unit .head .signalBtn{max-width:135px}
+.phone #unit .head{padding-inline:4.4%}
+.phone #unit{grid-template-rows:clamp(52px,7.5dvh,68px) minmax(0,1fr) clamp(64px,9.4dvh,83px)}
+.phone #content{padding:0 12px 6px}
+#unit #content .panel,#unit .outsidePage section,dialog .sheet{
+ border:1px solid #afdaff38;border-top-color:#e2f6ff82;border-bottom-color:#a6cbf32a;
+ border-left-color:#d9f0ff52;box-shadow:var(--bevel);background:var(--frost);
+ border-radius:24px}
+#unit #content .panel{isolation:isolate}
+#unit #content .panel:before{
+ content:'';position:absolute;inset:0;pointer-events:none;z-index:-1;
+ background:radial-gradient(ellipse 83% 52% at 3% -15%,#ffffff16,transparent),
+ linear-gradient(125deg,transparent 8%,#ecfaff06 26%,#d5f3ff09 30%,transparent 30.35%,transparent 73%,#ffffff03)}
+#unit .title{letter-spacing:-.018em;font-weight:590;color:#edf6ff}
+#unit .title .chev{color:#d6e9fa;opacity:.85}
+#unit #content .dash .panel{display:grid;grid-template-rows:auto minmax(0,1fr) auto;
+ gap:0;align-items:stretch;min-height:0;width:100%;padding:18px 22px}
+#unit #content .dash .briefBattery,#unit #content .chargeOnly,#unit #content .scope{
+ background:radial-gradient(ellipse 66% 67% at 48% 42%,color-mix(in srgb,var(--a) 11%,transparent),transparent),var(--frost)}
+#unit #content .panorama{background:radial-gradient(ellipse 76% 79% at 91% 18%,#5f50634a,transparent),var(--frost)}
+#unit .panorama:after{display:none}
+#unit .dash .title .flex,#unit .sub .title .flex{gap:9px}
+#unit .dash .title .ico:not(.chev){width:1.43em;height:1.43em;filter:drop-shadow(0 0 6px #65dfff22)}
+#unit .dash .title .chev{height:20px}
+#unit #content .dash .metrics{
+ border-top:1px solid #cef1ff24;padding:14px 0 0;position:relative;
+ align-items:center;grid-template-columns:1fr 1fr}
+#unit .dash .metrics:before{content:'';position:absolute;top:22%;bottom:0;width:1px;left:50%;background:linear-gradient(transparent,#b4deff45,transparent)}
+#unit .dash .metrics>div{text-align:center}
+#unit #content .dash .metrics .val{justify-content:center;position:static;transform:none;color:#f7fbff;font-size:29px;letter-spacing:-.035em;gap:4px;margin-top:5px;line-height:1.1}
+#unit #content .dash .metrics small{display:block;font-size:15px;line-height:1.2;letter-spacing:.012em;color:var(--muted)}
+#unit #content .dash .metrics .val em{font-size:.65em;font-weight:500;color:var(--a);margin-left:1px;letter-spacing:0}
+#unit #content .panorama .metrics .val em{color:var(--sun)}
+#unit #content .panorama .metrics div:last-child .val{font-size:24px;min-height:32px;align-items:center}
+#unit #content .panorama .metrics div:last-child .val em{display:none}
+.van #unit .energy .dash{grid-template:100% / minmax(0,1fr) minmax(0,1fr);gap:16px}
+#unit .crystal{width:100%;height:100%;min-height:0;display:grid;place-items:center;position:relative;
+ justify-self:center;align-self:center;container-type:size;--size:min(100cqw,142.857cqh)}
+#unit .arcGlass{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#unit .crystal .core{display:grid;justify-items:center;position:absolute;top:52%;transform:translateY(-50%);gap:1.8cqh}
+#unit #content .crystal .core .val{font-size:min(22cqw,31cqh);font-weight:600;line-height:1;letter-spacing:-.072em;gap:.1em;text-shadow:0 2px 12px #3ddcff24;color:white}
+#unit #content .crystal .core .val em{font-size:.46em;letter-spacing:-.04em;font-weight:510;color:#caefff;margin:0}
+#unit .crystal .cap{font-size:min(3.1cqw,4.4cqh);font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:#bbccdc}
+#unit .crystal .state{position:absolute;top:84%;transform:translateY(-50%);font-size:min(4.5cqw,6.2cqh);line-height:1;justify-content:center;gap:.35em;
+ padding:.5em .85em;background:linear-gradient(#ffffff0d,transparent),color-mix(in srgb,var(--mint) 8%,#09171fa8);
+ border:1px solid color-mix(in srgb,var(--mint) 28%,transparent);border-radius:99px;color:var(--mint);white-space:nowrap}
+#unit .crystal .state .ico{height:1.01em;width:1.01em}
+#unit .low .crystal{--mint:var(--bad)}
+#unit .quietDial{--mint:#b7c9da}
+#unit #content .chargeOnly{display:grid;grid-template:100% / 100%;align-content:center}
+#unit .chargeOnly .crystal{max-height:min(88vw,520px);max-width:748px}
+#unit .skyline{position:relative;margin-inline:-22px;isolation:isolate;overflow:hidden;min-height:0}
+#unit .skyline .vista{height:100%;width:100%;position:absolute;inset:0;mask-image:linear-gradient(transparent,black 13%,black 79%,transparent 99%);-webkit-mask-image:linear-gradient(transparent,black 13%,black 79%,transparent 99%)}
+#unit #content .skyline>.val{position:absolute;left:6.7%;top:31%;transform:translateY(-50%);font-size:76px;
+ color:#fff;letter-spacing:-.06em;font-weight:580;text-shadow:0 2px 14px #060b14b8}
+#unit #content .skyline .val em{font-weight:500;font-size:.46em;color:var(--sun)}
+#unit .outsidePage{padding:0;gap:14px;align-items:stretch}
+#unit .outsidePage section{align-content:center;padding:18px}
+#unit .outsidePage section:has(>small:only-child){text-align:center}
+#unit nav{align-self:center;border:1px solid #c0e1ff34;border-top-color:#ebfbff57;
+ margin:0 20px 6px;padding:5px;height:67px;background:linear-gradient(174deg,#efffff16,transparent 65%),#102032ba;
+ border-radius:26px;box-shadow:var(--bevel)}
+#unit nav button{border-radius:21px;gap:10px;min-width:0;color:#aebfd1}
+#unit nav button[aria-current],:root:not([data-skin=glass]) #unit nav button[aria-current]{
+ color:var(--a);background:linear-gradient(165deg,#fff2,transparent 60%),var(--soft);box-shadow:inset 0 1px #e7ffff54,inset 0 0 0 1px var(--edge),0 3px 10px #0003}
+#unit nav button[aria-current]:before{display:none}
+#unit nav button[aria-current] svg{filter:drop-shadow(0 0 5px var(--edge))}
+#unit .seg{padding:4px;border-radius:16px;background:#050d1670;border:1px solid #ffffff16}
+#unit .seg button[aria-pressed=true],#unit .action,dialog .action,dialog .option,dialog .choices button{
+ background:linear-gradient(161deg,#e8f9ff13,transparent 70%),var(--soft);border-radius:13px;
+ box-shadow:inset 0 1px #ffffff22,inset 0 0 0 1px #c3e6ff22}
+#unit .seg button[aria-pressed=true]:after{display:none}
+#unit .mounted :is([data-act=setup],[data-act=localretry]),dialog .profile .action,dialog .gallery .action{
+ background:linear-gradient(175deg,#d5faff85,transparent 72%),var(--a);color:#061624}
+dialog .sheet{background:linear-gradient(151deg,#1d3347f5,#081320fc 60%);box-shadow:var(--bevel)}
+dialog .option,dialog .choices button{background:#edf7ff08}
+dialog .option[aria-pressed=true],dialog .choices button[aria-pressed=true]{background:var(--soft);box-shadow:inset 0 0 0 1px var(--a)}
+#unit .settings .menu>*+*{border-top-color:#cdecff17}
+#unit #content .zone[aria-pressed=true]{border-color:var(--ink)}
+#unit #content .detailButton{border-radius:17px}
+#unit #content .levelbox,#unit #content .receiver{overflow-y:auto}
+#unit .power .receiver,#unit .settings .menu,#unit .levelbox{scrollbar-width:thin}
+#unit #content .levelbox{padding-inline:16px}
+#unit .settings .menu .skinLink{font-size:16px}
+.van #unit .settings .menu{gap:4px;padding:16px 20px;overflow-y:auto}
+.van #unit .settings .panel:first-child{overflow-y:auto}
+.van #unit .settings .menu .note{line-height:1.35;font-size:14px}
+.van #unit .energy .sub .health{gap:3px;padding:10px 19px}
+.van #unit .energy .sub .details{gap:6px}
+.phone #unit nav{height:calc(100% - 10px);margin:0 12px 6px;border-radius:23px;padding:4px}
+.phone #unit nav button{font-size:11px;gap:4px;border-radius:18px;min-height:0}
+.phone #unit nav button .ico{height:21px;width:21px}
+.phone #unit #content .dash{grid-template-rows:minmax(202px,1.3fr) minmax(148px,1fr);gap:12px}
+.phone #unit #content .dash .panel{padding:15px 17px;border-radius:23px}
+.phone #unit .dash .title{font-size:17px}
+.phone #unit .skyline{margin-inline:-17px}
+.phone #unit #content .skyline>.val{font-size:clamp(41px,14vw,61px);left:6%;top:34%}
+.phone #unit #content .dash .metrics{padding-top:10px}
+.phone #unit #content .dash .metrics small{font-size:13px}
+.phone #unit #content .dash .metrics .val{font-size:24px;margin-top:3px}
+.phone #unit #content .panorama .metrics div:last-child .val{font-size:20px;min-height:26px}
+.phone #unit .levelLabel{border:0;box-shadow:none;padding:0;background:none}
+.phone #unit .mounted .levelbox{padding-block:13px}
+.phone #unit .mounted.leveller{grid-template-rows:minmax(200px,1fr) auto;height:auto;min-height:100%}
+@media(max-width:375px){
+ .phone #unit .head .brand{font-size:16px;gap:5px;letter-spacing:.17em}
+ .phone #unit .head .actions{gap:6px}
+ .phone #unit .head .actions .clock{font-size:13px}
+ .phone #unit nav button{font-size:10px}
+ .phone #unit .settings .menu .skinLink{font-size:14px}
+}
+@media(max-width:348px){.phone #unit .head .signalBtn+.clock{display:none}}
+@container(max-height:555px){
+ .phone #unit #content .dash{gap:8px}
+ .phone #unit #content .dash .panel{padding:10px 14px;border-radius:18px}
+ .phone #unit #content .dash .skyline{margin-inline:-14px}
+ .phone #unit #content .dash .metrics{padding-top:6px}
+ .phone #unit #content .dash .metrics .val{font-size:20px}
+ .phone #unit #content .dash .metrics small{font-size:12px}
+ .phone #unit #content .panorama .metrics div:last-child .val{font-size:17px;min-height:22px}
+ .phone #unit .dash .title{font-size:15px}
+}
+@media(orientation:landscape) and (max-height:510px){
+ .phone #unit{grid-template-rows:42px minmax(0,1fr) 55px}
+ .phone #unit #content .dash{grid-template:100% / minmax(0,1fr) minmax(0,1fr)}
+ .phone #unit .mounted.leveller{grid-template:minmax(0,1fr) / minmax(0,1fr) minmax(295px,1.08fr);height:100%;min-height:0}
+ .phone #unit .mounted .levelbox{padding:7px;gap:4px;justify-content:safe center}
+ .phone #unit nav button{flex-direction:row;gap:6px;font-size:12px}
+ .phone #unit nav button .ico{width:18px;height:18px}
+}
+ #unit #content .dash .panel{grid-template-columns:minmax(0,1fr);justify-content:stretch}
+#unit #content .dash .metrics>div:is(:first-child,:last-child){text-align:center}
+#unit #content .skyline>.val{top:26%;font-size:68px}
+.phone #unit #content .skyline>.val{top:27%;font-size:clamp(38px,13vw,57px)}
+#unit #content .crystal .core .val{letter-spacing:-.054em}
+#unit #content .dash .metrics .val{letter-spacing:-.018em}
+#unit .panorama .metrics .val [data-val=stage]{white-space:nowrap}
+.phone #unit #content .panorama .metrics div:last-child .val{font-size:clamp(16px,5vw,20px)}
+#unit .crystal .state{max-width:85%}
+#unit #content .dash .panel:after{content:'';display:block;position:absolute;z-index:-1;pointer-events:none;inset:0;background:radial-gradient(ellipse 55% 1px at 22% 0,#e7fcff80,transparent),radial-gradient(ellipse 30% 1px at 88% 100%,#deeeff50,transparent)}
+.vault strong{font-size:25px;color:var(--a)}
+.vault .action{min-height:44px}
+.vault small{font-size:14px;line-height:1.38}
+#backupMsg{color:var(--sun)}
+#backupMsg:empty{display:none}
+#safetyNote{position:absolute;top:19px;left:23%;font-size:14px;color:var(--sun);z-index:2;min-height:34px}
+.phone #safetyNote{left:50%;transform:translateX(-50%);top:auto;bottom:calc(env(safe-area-inset-bottom) + clamp(64px,9.4dvh,83px) + 4px);background:#101a29f7;border:1px solid #ffcb8377;border-radius:13px;padding:5px 10px;font-size:12px;max-width:94%;width:max-content;text-align:center;min-height:24px}
+.phone #unit:has(#safetyNote:not([hidden])) #content{padding-bottom:34px}
+.phoneBackup #archivePreview{display:grid;gap:13px}
+#archiveError:empty{display:none}
+#archiveError{color:var(--sun)}
+.phoneBackup #archivePreview .crystal{height:clamp(180px,34dvh,285px);background:radial-gradient(ellipse,var(--soft),transparent 72%)}
+dialog .crystal .core .val{font-size:min(19cqw,26cqh);letter-spacing:-.05em;line-height:1;color:#fff}
+dialog .crystal .core .val em{font-size:.43em;color:#c8f6ff}
+dialog .crystal .cap{font-size:min(3cqw,4cqh);text-transform:uppercase;letter-spacing:.12em;color:var(--muted)}
+dialog .crystal .core{position:absolute;top:50%;transform:translateY(-50%);display:grid;justify-items:center;gap:1.7cqh}
+dialog .crystal{width:100%;display:grid;position:relative;place-items:center;container-type:size}
+dialog .crystal .arcGlass{position:absolute;height:100%;width:100%}
+dialog .crystal .state{position:absolute;top:80%;font-size:14px;color:var(--mint)}
+dialog .crystal .state svg{width:16px;height:16px}
+.van #unit #content .settings .panel{overflow-y:auto}
+#unit #content .climplot .plot{background:none;box-shadow:none;border:0;border-radius:0}
+#unit #content .climplot .plot:before{display:none}
+
 </style>
 </head>
 <body>
@@ -824,7 +1022,7 @@ function updateClock(){
   if(page<=3||page===9)draw();
   else{header();dim()}
  }
- const clock=$('#clock');if(clock&&(van||page===6))clock.textContent=timeText(now);
+ const clock=$('#clock');if(clock)clock.textContent=timeText(now);
  if($('#schedule'))$('#schedule').textContent=night?'Dimmed automatically':'Automatic dimming';
 }
 function nightHours(){
@@ -1349,7 +1547,8 @@ const query=new URLSearchParams(location.search);
 let night=afterDark(new Date());
 let followClock=!['charge','full','low','lost'].includes(query.get('scene'));
 let mode=followClock?automaticPower():query.get('scene');
-let layout=['phone','van'].includes(query.get('view'))?query.get('view'):'auto';
+let layout=['auto','phone','van'].includes(query.get('view'))?query.get('view'):'auto';
+try{const savedView=localStorage.getItem('pulse.layout');if(!query.has('view')&&['auto','phone','van'].includes(savedView))layout=savedView}catch{}
 let page=Math.max(0,pages.findIndex(p=>p.toLowerCase()===location.hash.slice(1))),range=0,metric=0,tick=0,van=false,brightness=prefs.brightness,sound=prefs.sound,ctx;
 const modal=$('dialog'), main=$('#content');
 const outdoor=(()=>{
@@ -1556,22 +1755,18 @@ addEventListener('resize',()=>{
  fit();
  if(wasVan!==van&&(page<=2||page===9||page===4))draw();
 });
+const phoneApp=true,showDemo=()=>true,learningBattery=()=>false;
 function header(){
- if(page===6){$('.head').innerHTML='<div class="brand"><svg viewBox="0 0 48 32" fill="none" aria-hidden="true"><path d="M2 17H12L19 3 26 29 33 11 37 17H46" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.5"/></svg>PULSE</div><span>'+(flat?'Flat · 0.16':'Upright · 0.16')+'</span><time id="clock">'+timeText(new Date())+'</time>';return}
- if(page===8){
-  $('.head').innerHTML=`<div class="brand"><svg viewBox="0 0 48 32" fill="none"><path pathLength="100" d="M2 17H12L19 3 26 29 33 11 37 17H46" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.5"/></svg>PULSE</div>
-   <div class="actions"><span class="flex cyan">${icon('bluetooth')}<span class="wide">SmartSolar 75/15</span></span>
-   <span class="clock">${night?icon('moon','cyan'):''}<time id="clock">${timeText(new Date())}</time></span></div>`;
-  return;
- }
- const problem=false;
- $('.head').innerHTML=`<div class="brand"><svg viewBox="0 0 48 32" fill="none"><path pathLength="100" d="M2 17H12L19 3 26 29 33 11 37 17H46" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.5"/></svg>PULSE</div>
- ${page===7?'<span class="wide vhead">VictronConnect · CSV</span>':''}<button style="${page===7?'display:none':''}" class="flex quick wide" data-page="5" aria-label="Simulated climate"><span class="flex">${icon('climate','sun')}${environment(0)[0].toFixed(1)}°C</span><span class="flex">${icon('drop','cyan')}${environment(0)[1]}%</span></button>
- <div class="actions">
- <button class="link ${problem?'lost':''}" data-page="8" aria-label="Victron preview">${icon(page===7?'history':problem?'alert':'bluetooth')}<span class="wide">${page===7?'Offline file':'Victron'}</span></button>
- <button class="flex demo" data-act="demo">${icon('sliders')}Demo</button>
- <span class="clock">${night?icon('moon','cyan'):''}<time id="clock">${timeText(new Date())}</time></span></div>`;
+ const mark='<div class="brand"><svg viewBox="0 0 48 32" fill="none" aria-hidden="true"><path d="M2 17H12L19 3 26 29 33 11 37 17H46" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.4"/></svg>PULSE</div>';
+ const time='<span class="clock">'+(night?icon('moon','cyan'):'')+'<time id="clock">'+timeText(new Date())+'</time></span>';
+ const preview=showDemo();
+ const badge=preview?'<button class="flex demo" data-act="demo">'+icon('sliders')+'Demo</button>':'<button class="signalBtn flex" data-page="8" aria-label="Victron connection">'+icon('bluetooth')+'<span data-signal>'+liveLabel()+'</span></button>';
+ const meter=preview?'':'<button class="flex meterBtn wide" data-act="outside">'+icon('climate')+'<span data-meter>SwitchBot</span></button>';
+ const levelLabel=phoneApp?(flat?'Flat':'Upright'):'Level';
+ const middle=page===6?'<span class="levelLabel">'+levelLabel+'</span>':page===7?'<span class="wide vhead">Victron history</span>':meter;
+ $('.head').innerHTML=mark+middle+'<div class="actions">'+(page===6?'':badge)+time+'</div>';
 }
+
 // Each face uses the same percentage and connection state as the original dial.
 const skins={
  glass:['Black Glass','#47ebff','#57f3bc'],
@@ -1658,31 +1853,109 @@ function chooseSkin(){
  modal.showModal();
  modal.querySelector('[aria-pressed=true]').scrollIntoView({block:'nearest'});
 }
-function gauge(){
- const pct=sample()[3],bad=mode==='low';
- if(skin!=='glass')return `<div class="gauge custom" role="img" aria-label="${lost()?'No data':'Battery charge '+pct+'%'} · ${sample()[10]}">${face(skin,pct,bad)}<div class="pill">${icon(sample()[1])}${sample()[10]}</div></div>`;
- const pt=(i,r)=>{let a=(-222+2.64*i)*Math.PI/180;return [160+r*Math.cos(a),139+r*Math.sin(a)]};
- const path=i=>'M'+pt(0,113)+' A113 113 0 '+(i>68.18?1:0)+' 1 '+pt(i,113);
- const marks=['','','',''];
- for(let i=0;i<=100;i++){
-  const [x,y]=pt(i,135),[u,v]=pt(i,i%5?130:124);
-  const group=(i<=pct&&!lost()?2:0)+(i%5?0:1);
-  marks[group]+='M'+x.toFixed(2)+' '+y.toFixed(2)+'L'+u.toFixed(2)+' '+v.toFixed(2);
+// The same instruments render sensor readings and explicitly labelled previews.
+function dialArt(pct,warning=false){
+ const value=pct==null?0:pct, muted=pct==null;
+ const point=(i,r=104)=>{
+   const t=(i-50)*2.58*Math.PI/180;
+   return [(160+Math.sin(t)*r).toFixed(2),(133-Math.cos(t)*r).toFixed(2)]
+ };
+ const arc=(from,to,r)=>'M'+point(from,r)+' A'+r+' '+r+' 0 '+(to-from>69.7675?1:0)+' 1 '+point(to,r);
+ const ticks=['','','',''];
+ for(let n=0;n<=100;n++){
+  const major=n%5===0;
+  ticks[(major?1:0)+(n<=value&&!muted?2:0)]+='M'+point(n,126)+'L'+point(n,major?116:121);
  }
- const ticks=marks.map((d,i)=>`<path d="${d}" stroke="${i>=2?(bad?'#ff8873':'#64e7ff'):'#668196'}" stroke-width="${i%2?1.65:1}" opacity="${i%2?.96:.55}"/>`).join('');
- let [x,y]=pt(pct,113);
- return `<div class="gauge"><svg aria-hidden="true" viewBox="0 0 320 246">
- <defs><linearGradient id="arc" gradientUnits="userSpaceOnUse" x1="50" y1="200" x2="247" y2="86">
- <stop stop-color="${bad?'#ff4b57':'#167aff'}"/><stop offset=".55" stop-color="${bad?'#ff7545':'#00daff'}"/><stop offset="1" stop-color="${bad?'#ffb250':'#51f7c3'}"/></linearGradient>
- <filter id="halo" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="6"/></filter></defs>
- ${ticks}<path d="${path(100)}" fill="none" stroke="#233343" stroke-width="10" stroke-linecap="round"/>
- <path d="${path(100)}" fill="none" stroke="#8acbff30" stroke-width=".8" transform="translate(19.2 16.68) scale(.88)"/>
- ${lost()?'':`<g fill="none" stroke="url(#arc)" stroke-linecap="round"><path d="${path(pct)}" filter="url(#halo)" opacity=".55" stroke-width="12"/><path d="${path(pct)}" stroke-width="10"/></g>
- <circle cx="${x}" cy="${y}" r="8" fill="white" filter="url(#halo)"/><circle cx="${x}" cy="${y}" r="5" fill="white"/>`}
- </svg>
- <div class="reading"><div class="number">${pct===null?'—':pct+'<span>%</span>'}</div><div class="kicker">${lost()?'No data':'Battery charge'}</div></div>
- <div class="pill">${icon(sample()[1])}${sample()[10]}</div></div>`;
+ const [x,y]=point(value),colors=warning?['#ff4858','#ff8065','#ffc388']:['#298aff','#38dcff','#56ffd7'];
+ const lines=ticks.map((d,i)=>'<path d="'+d+'" stroke="'+(i>1?colors[1]:'#9caebf')+'" opacity="'+[.3,.65,.6,1][i]+'" stroke-width="'+(i%2?1.8:1)+'"/>').join('');
+ return `<svg class="arcGlass" viewBox="0 0 320 224" fill="none" aria-hidden="true">
+ <defs>
+ <linearGradient id="lume" x1="62" y1="176" x2="252" y2="52" gradientUnits="userSpaceOnUse"><stop stop-color="${colors[0]}"/><stop offset=".56" stop-color="${colors[1]}"/><stop offset="1" stop-color="${colors[2]}"/></linearGradient>
+ <radialGradient id="well" cx=".48" cy=".16" r=".8"><stop stop-color="#90d5ff" stop-opacity=".13"/><stop offset=".62" stop-color="#06283c" stop-opacity=".17"/><stop offset="1" stop-color="#02121d" stop-opacity="0"/></radialGradient>
+ <linearGradient id="lip" x2=".25" y2="1"><stop stop-color="#fff" stop-opacity=".6"/><stop offset=".55" stop-color="#a0daff" stop-opacity=".15"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+ <radialGradient id="dot"><stop stop-color="white"/><stop offset=".24" stop-color="white" stop-opacity=".9"/><stop offset="1" stop-color="${colors[2]}" stop-opacity="0"/></radialGradient>
+ </defs>
+ <circle cx="160" cy="133" r="91" fill="url(#well)"/>
+ <path d="${arc(0,100,91)}" stroke="url(#lip)" stroke-width="1.25"/>
+ ${lines}
+ <g stroke-linecap="round">
+ <path d="${arc(0,100,104)}" stroke="#020b14" stroke-width="17"/>
+ <path d="${arc(0,100,104)}" stroke="#243b4c" stroke-width="13"/>
+ <path d="${arc(0,100,110)}" stroke="url(#lip)" stroke-width="1"/>
+ ${muted?'':`<path d="${arc(0,value,104)}" stroke="url(#lume)" stroke-width="20" opacity=".11"/>
+ <path d="${arc(0,value,104)}" stroke="url(#lume)" stroke-width="12"/>
+ <path d="${arc(0,value,107)}" stroke="white" opacity=".46" stroke-width="1.5"/>
+ <circle cx="${x}" cy="${y}" r="19" fill="url(#dot)"/><circle cx="${x}" cy="${y}" r="6" fill="white"/>`}
+ </g></svg>`
 }
+function chargeInstrument(d,low,learning=false){
+ const p=d[3],missing=p==null;
+ const status=learning?'Learning':d[10];
+ const read=missing?'—':p;
+ const label=missing?(learning?'Checking charge':'Awaiting data'):'Estimated charge';
+ return `<div class="crystal row ${missing?'quietDial':''}" role="img" aria-label="${label} ${missing?'':p+'%'} · ${status}">
+ ${dialArt(p,low)}<div class="core"><div class="val">${read}${missing?'':'<em>%</em>'}</div><span class="cap">${label}</span></div>
+ <span class="state flex">${icon(d[1])}${status}</span></div>`
+}
+function gauge(){
+ const d=sample(),pct=d[3],bad=showDemo()&&mode==='low';
+ if(skin!=='glass')return `<div class="gauge custom" role="img" aria-label="${lost()?'No data':'Battery charge '+pct+'%'} · ${d[10]}">${face(skin,pct,bad)}<div class="pill">${icon(d[1])}${d[10]}</div></div>`;
+ return chargeInstrument(d,bad)
+}
+function summaryInstrument(d,live,learning=false){
+ const low=!live&&mode==='low',pending=d[3]==null;
+ return card('briefBattery '+(low?'low':'')+(pending?' pendingCharge':''),
+ title('Leisure battery','battery',low?'bad':'cyan',icon('arrow','chev'))+
+ chargeInstrument(d,low,learning)+pair(['Voltage',d[4]?.toFixed(2),'V','volts'],[live?'Battery current':'Charger output',d[6]?.toFixed(1),'A','amps']),live&&lost()?8:9)
+}
+function batterySummary(){
+ const d=sample();
+ return summaryInstrument(d,!showDemo(),learningBattery())
+}
+// Decorative landscape is tied only to daylight. It never plots fictional measurements.
+function vista(){
+ const dusk=night, light=dusk?'#bedcff':'#ffd091', mid=dusk?'#477fbc':'#f59458';
+ const peaks=[
+ 'M0 111L21 100 44 108 76 96 93 104 117 99 148 109 173 89 201 99 220 89 233 90 265 74 286 86 301 83 317 95 332 93 351 102 380 78 397 89 407 86 444 110 480 90V163H0Z',
+ 'M0 112L20 103 45 107 57 98 70 99 101 85 114 87 136 77 159 90 165 87 178 94 200 101 223 117 239 113 258 104 280 114 305 117 330 108 348 110 375 96 400 100 418 94 439 76 451 79 480 59V164H0Z',
+ 'M0 83L31 81 54 95 69 94 82 101 97 98 105 101 118 99 144 109 164 112 180 119 197 121 219 134 241 135 268 145 300 149 315 153 335 154 357 148 385 145 400 135 414 132 430 121 445 119 480 96V167H0Z',
+ 'M0 85L25 101 48 98 77 115 94 121 109 119 128 127 141 129 171 142 189 145 210 155 241 159 261 165 312 167H0Z',
+ 'M480 103L469 106 447 119 435 120 420 127 407 130 391 141 362 154 344 157 302 167H480Z'];
+ const forest=Array.from({length:64},(_,i)=>{
+  const x=i*2.2, h=(4+Math.sin(24*i)*3+Math.cos(5*i)*2+2)*(1.8-x/120);
+  const y=159-.43*(115-x)+Math.sin(i*.6)*2;
+  return 'M'+x.toFixed(1)+' '+y.toFixed(1)+'l'+(h*.24).toFixed(1)+' -'+h.toFixed(1)+' '+(h*.24).toFixed(1)+' '+h.toFixed(1)+'v25h-'+(h*.48).toFixed(1)+'Z'
+ }).join('');
+ const streams=Array.from({length:29},(_,i)=>{
+  const n=i%2===0?-1:1,x=326+n*(i*1.85+Math.sin(13*i)*15),w=6+(i*9)%35;
+  return 'M'+(x-w/2).toFixed(1)+' '+(169+(i*7)%33)+'h'+w
+ }).join('');
+ return `<svg class="vista" viewBox="0 0 480 216" preserveAspectRatio="none" aria-hidden="true">
+ <defs>
+ <radialGradient id="sky"><stop stop-color="${light}" stop-opacity=".98"/><stop offset=".27" stop-color="${mid}" stop-opacity=".65"/><stop offset=".58" stop-color="${mid}" stop-opacity=".23"/><stop offset="1" stop-color="${mid}" stop-opacity="0"/></radialGradient>
+ <linearGradient id="far" x2=".5" y2="1"><stop stop-color="#484c68"/><stop offset="1" stop-color="${mid}" stop-opacity=".65"/></linearGradient>
+ <linearGradient id="lake" x2="0" y2="1"><stop stop-color="#638997"/><stop offset=".12" stop-color="#263f55"/><stop offset="1" stop-color="#101d2b" stop-opacity="0"/></linearGradient>
+ <linearGradient id="glow"><stop stop-color="${mid}" stop-opacity="0"/><stop offset=".5" stop-color="${light}"/><stop offset="1" stop-color="${mid}" stop-opacity="0"/></linearGradient>
+ <linearGradient id="disc" x2="0" y2="1"><stop stop-color="#ffffed"/><stop offset="1" stop-color="${light}"/></linearGradient>
+ </defs>
+ <ellipse cx="326" cy="93" rx="190" ry="132" fill="url(#sky)"/>
+ <g stroke="${light}" fill="none"><circle cx="326" cy="92" r="73" opacity=".24" stroke-dasharray="1 5.37" stroke-width="4"/><circle cx="326" cy="92" r="62" opacity=".25"/><circle cx="326" cy="92" r="46" opacity=".18"/></g>
+ <circle cx="326" cy="92" r="33" fill="url(#disc)"/>
+ <path d="M224 78H298M271 95H397M345 72H429" stroke="url(#glow)" opacity=".52" stroke-width="2"/>
+ ${peaks.map((p,i)=>`<path d="${p}" fill="${['url(#far)','#343d55','#1b2d44','#0c1d2f','#0a1929'][i]}" stroke="${i===0?light:'#6e829b'}" stroke-opacity=".28" stroke-width=".75"/>`).join('')}
+ <path d="${forest}" fill="#0b1b2c"/>
+ <path d="M0 166H480V216H0Z" fill="url(#lake)"/>
+ <path d="M171 166H480" stroke="url(#glow)" stroke-width="2.4"/>
+ <path d="${streams}" fill="none" stroke="url(#glow)" opacity=".68" stroke-linecap="round"/>
+ <path d="M0 136L35 142 76 161 129 168 158 174 242 183 125 181 60 186 0 201Z M480 142L432 159 407 166 376 171 414 172 480 181Z" fill="#071625"/>
+ </svg>`
+}
+function solar(link){
+ const d=sample();
+ if(!link)return card('solar',solarHorizon()+title('Solar input','solar','sun')+val(d[5],'W','watts')+'<small>Today <b>'+(d[7]??'—')+' Wh</b></small>');
+ return card('solar panorama',title('Solar input','solar','sun',icon('arrow','chev'))+'<div class="skyline">'+vista()+val(d[5],'W','watts')+'</div>'+pair(['Yield today',d[7],'Wh','yield'],['Charge stage',d[8],'','stage']),2)
+}
+
 function title(label,ic,cls='',right=''){return `<div class="title"><span class="flex">${ic?icon(ic,cls):''}${label}</span>${right}</div>`}
 function val(x,unit,id=''){return `<div class="val"><span data-val="${id}">${x??'—'}</span><em>${unit}</em></div>`}
 function pair(a,b){return '<div class="metrics">'+[a,b].map(([label,...args])=>'<div><small>'+label+'</small>'+val(...args)+'</div>').join('')+'</div>'}
@@ -1692,12 +1965,7 @@ function card(key,html,to){
 function chargePage(){
  return card('chargeOnly batt '+(lost()?'off':mode==='low'?'low':''),gauge(),1);
 }
-function batterySummary(){
- const d=sample();
- return card('briefBattery '+(mode==='low'?'low':''),title('Leisure battery','battery',mode==='low'?'bad':'cyan',icon('arrow','chev'))+
- '<div class="row">'+val(d[3],'%')+'<span class="state flex">'+icon(d[1])+d[10]+'</span></div>'+
- '<div class="meter"><i style="width:'+(d[3]??0)+'%"></i></div>'+pair(['Voltage',d[4]?.toFixed(2),'V','volts'],['Charger output',d[6]?.toFixed(1),'A','amps']),9);
-}
+
 function solarHorizon(){
  const rays=Array.from({length:41},(_,i)=>{
   const t=(i-20)*Math.PI/44,x=Math.sin(t),y=-Math.cos(t),r=i%5===0?65:54;
@@ -1713,9 +1981,7 @@ function solarHorizon(){
  </g></svg>`
 }
 
-function solar(link){
- return card('solar',solarHorizon()+title('Solar input','solar','sun',link?icon('arrow','chev'):'')+val(sample()[5],'W','watts')+'<small>Today <b>'+(sample()[7]??'—')+' Wh</b></small>',link?2:0);
-}
+
 function data(m,r){
  const d=sample(),now=new Date(),t=now.getHours()+now.getMinutes()/60;
  const span=[6,24,168][r],count=[48,96,168][r];
@@ -1805,16 +2071,96 @@ function phoneSettings(){
  const link=(page,name,ic)=>'<button class="row" data-page="'+page+'"><span class="flex">'+icon(ic,'cyan')+name+'</span>'+icon('arrow','chev')+'</button>';
  const group=(name,ic,content)=>'<details><summary class="row"><span class="flex">'+icon(ic,'cyan')+name+'</span>'+icon('arrow','chev')+'</summary><div>'+content+'</div></details>';
  const display=title('Display','phone','cyan')+views()+'<label class="row" for="dim">Brightness <span id="pct">'+brightness+'%</span></label><input id="dim" type="range" min="40" max="100" step="5" value="'+brightness+'">';
- const menu=styleLink()+meterLink()+group('Automatic dimming','moon',nightHours())+
+ const menu=styleLink()+tabletButton()+meterLink()+group('Automatic dimming','moon',nightHours())+
  group('Battery warning','sound',toggle('Low battery sound','sound',sound)+'<button class="action" data-act="beep">Test warning sound</button><small id="feedback" role="status">Plays on this device during the demo.</small>')+
  link(7,'Victron history','history')+link(8,'Bluetooth preview','bluetooth')+
  group('Demo controls','sliders','<p class="note">Battery, solar and climate show sample data. Level uses your iPhone sensors.</p><button class="action" data-act="demo">Choose demo</button><button class="action" data-act="reset">Reset demo</button>');
- return '<div class="settings">'+card('',display)+card('menu',menu)+'<div class="build">PULSE · 0.16<span id="offline">'+(offlineReady?' · Saved offline':'')+'</span></div></div>';
+ return '<div class="settings">'+card('',display)+card('menu',menu)+'<div class="build">PULSE · 0.22<span id="offline">'+(offlineReady?' · Saved offline':'')+'</span></div></div>';
 }
 function settingsPage(){
  if(!van)return phoneSettings();
- return '<div class="settings">'+card('',title('Display','van','cyan')+views()+styleLink()+meterLink()+nightHours()+'<label class="row" for="dim">Brightness <span id="pct">'+brightness+'%</span></label><input id="dim" type="range" min="40" max="100" step="5" value="'+brightness+'"><button class="action" data-act="demo">'+icon('sliders')+'Demo controls</button>')+card('',title('Warnings','sound','cyan')+toggle('Low battery sound','sound',sound)+'<button class="action" data-act="beep">'+icon('sound')+'Test warning sound</button><div class="note" id="feedback" role="status">Plays on this device while the demo is open. Check your volume before testing.</div><div class="note">PULSE · 0.16<br>Battery, solar and climate use sample data. Level uses your iPhone sensors.<br><button class="vswitch" data-page="7">Victron history →</button><button class="vswitch" data-page="8">Bluetooth preview →</button></div><button class="action" data-act="reset">Reset demo</button>')+'</div>';
+ return '<div class="settings">'+card('',title('Display','van','cyan')+views()+styleLink()+tabletButton()+meterLink()+nightHours()+'<label class="row" for="dim">Brightness <span id="pct">'+brightness+'%</span></label><input id="dim" type="range" min="40" max="100" step="5" value="'+brightness+'"><button class="action" data-act="demo">'+icon('sliders')+'Demo controls</button>')+card('',title('Warnings','sound','cyan')+toggle('Low battery sound','sound',sound)+'<button class="action" data-act="beep">'+icon('sound')+'Test warning sound</button><div class="note" id="feedback" role="status">Plays on this device while the demo is open. Check your volume before testing.</div><div class="note">PULSE · 0.22<br>Battery, solar and climate use sample data. Level uses your iPhone sensors.<br><button class="vswitch" data-page="7">Victron history →</button><button class="vswitch" data-page="8">Bluetooth preview →</button></div><button class="action" data-act="reset">Reset demo</button>')+'</div>';
 }
+const backupKeys=['pulse.flooded.1','pulse.bankAh','pulse.measured.v1','pulse.outdoor.1','pulse.settings.1','pulse.style','pulse.layout','mountRef','pulse.victron.daily.v1'];
+function parseBackup(text){
+ if(typeof text!=='string'||text.length>1048576)throw Error();
+ const f=JSON.parse(text);
+ const ok=x=>{if(!x)throw Error('Invalid backup')};
+ const address=x=>typeof x==='string'&&/^([A-F0-9]{2}:){5}[A-F0-9]{2}$/i.test(x);
+ const isDate=x=>Number.isSafeInteger(x)&&x>0&&x<8640000000000000;
+ const all=(x,l)=>x&&typeof x==='object'&&!Array.isArray(x)&&Object.keys(x).every(k=>l.includes(k));
+ ok(all(f,['format','version','at','data'])&&f.version===1&&f.format==='PULSE Glass'&&isDate(f.at)&&all(f.data,backupKeys));
+ const d=f.data;ok(Object.keys(d).length>0&&Object.values(d).every(v=>typeof v==='string'));
+ const read=k=>k in d?JSON.parse(d[k]):undefined;
+ const capacity=Number(d['pulse.bankAh']??'110');
+ ok(Number.isInteger(capacity)&&capacity>=10&&capacity<=1500);
+ const s=read('pulse.flooded.1');
+ if(s!==undefined)ok(all(s,['id','soc','ah','basis','time','gap'])&&address(s.id)&&isDate(s.time)&&s.ah===capacity&&
+ Number.isFinite(s.soc)&&s.soc>=0&&s.soc<=100&&['Manual starting charge','Long rest','Sustained float','Quiet voltage'].includes(s.basis)&&
+ (s.gap===undefined||typeof s.gap==='boolean'));
+ for(const k of ['pulse.measured.v1','pulse.outdoor.1']){
+  const x=read(k);if(x===undefined)continue;
+  const meter=k==='pulse.outdoor.1';
+  ok(all(x,['id','rows'])&&Array.isArray(x.rows)&&x.rows.length<=(meter?450:2050));
+  ok(address(x.id)||(meter&&x.id===''&&!x.rows.length));
+  if(!meter&&s)ok(x.id===s.id);
+  let last=0;
+  for(const r of x.rows){
+   ok(Array.isArray(r)&&r.length===(meter?4:5)&&isDate(r[0])&&r[0]>last);
+   last=r[0];
+   if(meter)ok(r.slice(1).every(t=>Number.isFinite(t)&&t>=-40&&t<=80)&&r[2]<=r[1]&&r[1]<=r[3]);
+   else ok(r.slice(1,3).every(t=>Number.isFinite(t)&&t>=4&&t<=36)&&r[1]<=r[2]&&
+      (r[3]===null&&r[4]===null||r.slice(3).every(t=>Number.isFinite(t)&&t>=0&&t<=1200)&&r[3]<=r[4]));
+  }
+ }
+ const settings=read('pulse.settings.1');
+ if(settings!==undefined)ok(all(settings,['start','end','brightness','sound'])&&validTime(settings.start)&&validTime(settings.end)&&settings.start!==settings.end&&
+ Number.isInteger(settings.brightness)&&settings.brightness>=40&&settings.brightness<=100&&typeof settings.sound==='boolean');
+ if('pulse.style'in d)ok(Object.hasOwn(skins,d['pulse.style']));
+ if('pulse.layout'in d)ok(['auto','phone','van'].includes(d['pulse.layout']));
+ const mount=read('mountRef');
+ if(mount!==undefined)ok(all(mount,['u','r','f'])&&[0,1,2,3].includes(mount.r)&&[0,1,2,3,undefined].includes(mount.f)&&Array.isArray(mount.u)&&mount.u.length===3&&mount.u.every(Number.isFinite)&&Math.abs(Math.hypot(...mount.u)-1)<.001);
+ const daily=read('pulse.victron.daily.v1');if(daily!==undefined)ok(validReport(daily)&&all(daily,['at','rows'])&&daily.rows.every(r=>all(r,['day','wh','min','max'])));
+ return f
+}
+// Preview a local PULSE Glass export without replacing iPhone data or saving device identifiers.
+function tabletButton(){
+ return '<button class="row skinLink" data-act="tabletBackup"><span class="flex">'+icon('battery','cyan')+'Open tablet backup</span>'+icon('arrow','chev')+'</button>'
+}
+function tabletBackup(){
+ modal.innerHTML=`<div class="sheet phoneBackup">
+ <div class="row"><h2 id="heading">Tablet backup</h2><button class="iconbtn" aria-label="Close" data-act="close">${icon('x')}</button></div>
+ <div id="archivePreview"><p>Choose a PULSE Glass backup to view the recorded battery charge and power history. Your iPhone settings stay as they are.</p></div>
+ <input id="archivePicker" type="file" accept=".json,application/json" hidden>
+ <small id="archiveError" role="status"></small><button class="action" data-act="chooseBackup">Choose backup</button></div>`;
+ if(!modal.open)modal.showModal();modal.scrollTop=0;
+ const input=$('#archivePicker'),view=$('#archivePreview'),error=$('#archiveError');
+ input.onchange=async()=>{
+  const file=input.files?.[0];if(!file)return;
+  input.value='';error.textContent='';
+  try{
+   if(file.size>1048576)throw Error();
+   const fileData=parseBackup(await file.text());
+   const d=fileData.data,ref=JSON.parse(d['pulse.flooded.1']||'null'),rows=JSON.parse(d['pulse.measured.v1']||'null')?.rows||[];
+   if(!ref&&!rows.length)throw Error();
+   const stamp=t=>new Date(t).toLocaleString('en-GB',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
+   const series=rows.filter(x=>x[0]>fileData.at-86400000&&x[0]<=fileData.at);
+   const span=(k,unit)=>{
+    const valid=series.filter(row=>row[k]!=null);
+    if(!valid.length)return '—';
+    const n=k===1?2:0;
+    return Math.min(...valid.map(r=>r[k])).toFixed(n)+' – '+Math.max(...valid.map(r=>r[k+1])).toFixed(n)+' '+unit;
+   };
+   const dial=ref?chargeInstrument([null,'battery',null,Number(ref.soc.toFixed(1)),null,null,null,null,null,null,'Saved'],false):'';
+   view.innerHTML=`<div class="row"><b>Saved reading</b><small>${stamp(ref?.time||fileData.at)}</small></div>${dial}
+    ${ref?detail('Battery capacity',ref.ah+' Ah'):''}
+    <small>Recorded in the 24 hours before export</small>${detail('Voltage',span(1,'V'))}${detail('Solar power',span(3,'W'))}
+    <p>Snapshot only. Live readings remain on your Android tablet.</p>`;
+   modal.scrollTop=0;
+  }catch{view.textContent='';error.textContent='Choose a PULSE Glass JSON file containing battery or power records.'}
+ };
+}
+
 let lastHeader='',lastLayout='',lastTab=-1;
 const tabs=[0,5,6,3,4];
 $('nav').innerHTML=tabs.map(i=>`<button data-page="${i}">${icon(pages[i].toLowerCase())}${pages[i]}</button>`).join('');
@@ -1872,7 +2218,7 @@ function syncUrl(){
  try{history.replaceState(null,'',u)}catch{}
 }
 // Level and Settings belong to both routes. Return to the route the user came from.
-const dashboardRoute=[0,9,1,2,6,3,5,4]; // Overview, Charge, Battery, Solar, Level, History, Climate, Settings
+const dashboardRoute=[0,9,1,2,5,6,3,4]; // Overview, Charge, Battery, Solar, Level, History, Climate, Settings
 const victronRoute=[8,6,7,4]; // SmartSolar preview, Level, Victron history, Settings
 let route=[7,8].includes(page)?victronRoute:dashboardRoute;
 function changePage(next){
@@ -1933,6 +2279,8 @@ document.addEventListener('click',e=>{
  const b=e.target.closest('button');
  if(!b){if(e.target===modal){stopCapture();modal.close()}return}
  const d=b.dataset;
+ if(d.act==='tabletBackup')return tabletBackup();
+ if(d.act==='chooseBackup')return $('#archivePicker').click();
  if(d.act==='outside')return outdoor.open();
  if(d.meterAction)return outdoor.choose(d.meterAction);
 
@@ -1960,7 +2308,7 @@ document.addEventListener('click',e=>{
  if(d.act==='beep')return beep();
  if(d.page!==undefined)changePage(+d.page);
  if(d.scene){followClock=d.scene==='auto';mode=followClock?automaticPower():d.scene;tick=0;changePage(0);modal.close();if(mode==='low'&&sound)beep()}
- if(d.layout||d.act==='phone'){layout=d.layout||'phone';modal.close()}
+ if(d.layout||d.act==='phone'){layout=d.layout||'phone';try{localStorage.setItem('pulse.layout',layout)}catch{}modal.close()}
  if(d.range!==undefined)range=+d.range;
  if(d.metric!==undefined)metric=+d.metric;
  if(d.zone!==undefined)zone=+d.zone;
