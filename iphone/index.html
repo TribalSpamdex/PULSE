@@ -756,7 +756,7 @@ dialog .sheet.zeroWait{display:grid;grid-template-columns:1fr;text-align:center;
  .phone #unit .dash .solar .val{font-size:38px}
  .phone #unit .dash .solar .horizon{width:41%;right:4%}
 }
-/* PULSE 0.23. A single dark surface behind the display. */
+/* PULSE 0.24. A single dark surface behind the display. */
 :root{
  --muted:#a6a6ad;--mint:#64ebc1;--sun:#ffc880;--line:#ffffff15;
  --control:linear-gradient(162deg,#ffffff12,#ffffff04 65%),#161618;
@@ -942,6 +942,50 @@ dialog .action,.vault .action{min-height:44px}
  #unit .dash button.panel{transition:opacity .22s,transform .26s cubic-bezier(.2,.85,.25,1)}
  #unit .dash button.panel:active{transform:scale(.985);opacity:.92}
 }
+/* Energy Report: one continuous instrument face, no additional card borders. */
+#unit .energy.reportHome{display:grid;grid-template-rows:29px minmax(0,1fr)}
+#unit .energyJump{display:flex;align-items:center;justify-content:center;gap:12px;color:var(--a);min-width:0;font-size:13px;letter-spacing:.015em;min-height:29px}
+#unit .energyJump span{color:var(--muted);font-size:11px}
+#unit .energyJump svg{width:15px;height:15px}
+#unit .energyReport{min-height:100%;display:grid;align-content:center;gap:16px;padding:6px 12px 13px}
+#unit .reportTop{display:grid;gap:8px;min-width:0}
+#unit .reportTop h2{font-size:26px;font-weight:620;letter-spacing:-.045em}
+#unit .reportSource{font-size:12px;color:var(--muted);line-height:1.35}
+#unit .reportHero{padding:12px 0 14px;border-bottom:1px solid #ffffff18}
+#unit .reportHero small,#unit .reportStats small{font-size:13px;color:var(--muted);display:block}
+#unit .reportNumber{font-size:clamp(43px,13vw,64px);letter-spacing:-.065em;font-weight:550;line-height:1.13;color:#f4f5f7;text-shadow:0 0 22px #ffffff14}
+#unit .reportNumber em{font-size:.43em;letter-spacing:-.035em;margin-left:6px;color:var(--sun);font-style:normal;font-weight:450}
+#unit .reportStats{display:grid;grid-template-columns:1fr 1.3fr;gap:12px}
+#unit .reportStats strong{display:block;font-size:clamp(17px,5vw,24px);font-weight:520;margin-top:5px;letter-spacing:-.035em;white-space:nowrap}
+#unit .reportAnalysis{display:grid;gap:11px;min-width:0}
+#unit .reportGraphTitle{display:flex;align-items:center;justify-content:space-between;gap:5px;font-size:14px;font-weight:550}
+#unit .reportGraphTitle small{font-weight:400;font-size:11px;text-align:right}
+#unit .reportGraph{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px;align-items:end;min-height:120px;background:repeating-linear-gradient(to top,transparent 0 35px,#ffffff0c 35px 36px);background-clip:content-box}
+#unit .reportBar{display:grid;grid-template-rows:17px 92px 19px;min-width:0;text-align:center;align-items:end;gap:4px}
+#unit .reportBar b{font-size:11px;font-weight:520;color:#d3d4db;white-space:nowrap}
+#unit .reportBar i{display:block;align-self:end;height:var(--bar);min-height:3px;width:72%;max-width:54px;justify-self:center;background:linear-gradient(0deg,#72614860,var(--sun));border-radius:6px 6px 2px 2px;box-shadow:0 0 13px #ffca6a16}
+#unit .reportBar.missing i{height:3px;background:#ffffff16;box-shadow:none}
+#unit .reportBar span{font-size:10px;line-height:1.2;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;color:#a6a6af}
+#unit .reportBar.current b,#unit .reportBar.current span{color:var(--sun)}
+#unit .reportInsight{display:grid;gap:6px;padding-top:14px;border-top:1px solid #ffffff18}
+#unit .reportInsight b{font-size:13px;font-weight:550;color:var(--a);display:flex;align-items:center;gap:6px}
+#unit .reportInsight p{font-size:14px;line-height:1.48;color:#dddde3}
+#unit .reportFoot{font-size:11px;color:var(--muted);line-height:1.4}
+#unit .reportLinks{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+#unit .reportLinks button{font-size:13px;min-height:28px;color:var(--a)}
+.van #unit .energyReport{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:40px;padding:12px 38px;align-items:center}
+.van #unit .reportTop{gap:14px}
+.van #unit .reportAnalysis{gap:14px}
+.van #unit .reportTop h2{font-size:32px}
+.van #unit .reportHero{padding:10px 0 24px}
+.van #unit .reportNumber{font-size:78px}
+.van #unit .reportStats strong{font-size:28px}
+.van #unit .reportStats small,.van #unit .reportInsight p{font-size:16px}
+.van #unit .reportBar{grid-template-rows:20px 122px 20px}
+.van #unit .reportBar b,.van #unit .reportBar span{font-size:13px}
+.van #unit .reportSource,.van #unit .reportFoot{font-size:13px}
+@media(max-height:680px){.phone #unit .energyReport{padding:4px 5px 10px;gap:10px}.phone #unit .reportTop{gap:5px}.phone #unit .reportHero{padding:4px 0 9px}.phone #unit .reportTop h2{font-size:23px}.phone #unit .reportBar{grid-template-rows:16px 68px 16px}.phone #unit .reportGraph{min-height:104px;gap:5px}.phone #unit .reportInsight{padding-top:9px}.phone #unit .reportAnalysis{gap:8px}}
+@media(orientation:landscape) and (max-height:510px){.phone #unit .energyReport{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:center}.phone #unit .reportNumber{font-size:42px}.phone #unit .reportGraph{gap:3px}.phone #unit .reportStats strong{font-size:17px}.phone #unit .reportBar b{font-size:10px}.phone #unit .reportBar span{font-size:9px}}
 </style>
 </head>
 <body>
@@ -1541,7 +1585,7 @@ function vAction(key){
  draw();
 }
 
-const pages=['Overview','Battery','Solar','History','Settings','Climate','Level','Victron','Live','Charge'];
+const pages=['Overview','Battery','Solar','History','Settings','Climate','Level','Victron','Live','Charge','Energy'];
 const query=new URLSearchParams(location.search);
 let night=afterDark(new Date());
 let followClock=!['charge','full','low','lost'].includes(query.get('scene'));
@@ -2044,10 +2088,72 @@ function detailPanel(isSolar,content){
  return '<button class="panel detailButton" data-act="details">'+heading('<span class="flex muted"><span data-val="'+(isSolar?'output':'stage')+'">'+state+'</span>'+icon('arrow','chev')+'</span>')+'</button>'+
  '<template id="more"><div class="sheet"><div class="row"><h2 id="heading">'+name+'</h2><button class="iconbtn" aria-label="Close" data-act="close">'+icon('x')+'</button></div>'+content+'</div></template>';
 }
-function powerPages(){
+// Separate report storage. Daily yield is a cumulative controller counter, never added across frames.
+const energyKey='pulse.energy.daily.v1';
+const energyDate=t=>{const d=new Date(t);return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')};
+const validEnergy=x=>!!(x&&typeof x==='object'&&Object.keys(x).length===2&&typeof x.id==='string'&&/^([A-F0-9]{2}:){5}[A-F0-9]{2}$/i.test(x.id)&&Array.isArray(x.rows)&&x.rows.length<=31&&x.rows.every((r,i)=>Array.isArray(r)&&r.length===3&&typeof r[0]==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(r[0])&&Number.isSafeInteger(r[1])&&r[1]>0&&r[1]<8640000000000000&&Number.isFinite(r[2])&&r[2]>=0&&r[2]<=1000000&&(!i||x.rows[i-1][0]<r[0]&&x.rows[i-1][1]<r[1])));
+function reportDays(now,rows){
+ const result=[];
+ for(let i=6;i>=0;i--){
+  const d=new Date(now);d.setDate(d.getDate()-i);
+  const key=energyDate(d),r=rows.find(r=>r[0]===key&&r[1]<=now);
+  result.push({day:i===0?'Today':d.toLocaleDateString('en-GB',{weekday:'short'}),full:key,wh:r?.[2]??null,current:i===0});
+ }
+ return result;
+}
+const reportWh=n=>n===null?'—':String(Math.round(n*100)/100);
+function reportSpan(rows,now){
+ const day=energyDate(now),observed=rows.filter(r=>r[0]<=now&&energyDate(r[0])===day);
+ const v=observed.filter(r=>Number.isFinite(r[1])&&Number.isFinite(r[2]));
+ const w=observed.filter(r=>Number.isFinite(r[4]));
+ return {volts:v.length?Math.min(...v.map(r=>r[1])).toFixed(2)+'–'+Math.max(...v.map(r=>r[2])).toFixed(2)+' V':'—',peak:w.length?Math.max(...w.map(r=>r[4]))+' W':'—'};
+}
+function snapshotReport(now,archive,measured,source){
+ const rows=archive?.rows||[],days=reportDays(now,rows),today=days.at(-1).wh,yesterday=days.at(-2).wh;
+ const last=rows.filter(r=>r[1]<=now).at(-1);
+ let insight='PULSE will compare your recorded solar yields as more days are collected.';
+ if(today!==null&&yesterday!==null){
+  const delta=today-yesterday;
+  insight=delta>0?'The latest reported yield is '+reportWh(delta)+' Wh above yesterday’s last reading.':delta<0?'The latest reported yield is '+reportWh(-delta)+' Wh below yesterday’s last reading. Today may still be building.':'The latest reported yield matches yesterday’s last reading.';
+ }else if(today!==null)insight=today===0?'The controller last reported zero solar yield. More recorded days will establish your baseline.':'Your solar baseline is building. Keep PULSE running to record the controller’s daily yield.';
+ return {source:source+(last?' · '+new Date(last[1]).toLocaleDateString('en-GB',{day:'numeric',month:'short'})+' '+new Date(last[1]).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}):''),label:'Daily yield · latest today',wh:today,days,period:'7 local dates',...reportSpan(measured,now),peakLabel:'Peak solar · today',voltsLabel:'Voltage span · today',insight,foot:'Last controller yield per local date. Days may be incomplete, and the counter can reset at sunrise. Missing days are blank.'};
+}
+function csvEnergy(report){
+ const records=report.rows.slice(-7),days=Array(7-records.length).fill(null).map(()=>({day:'—',wh:null})).concat(records.map(r=>({day:r.day,wh:r.wh}))),n=records.length,avg=records.reduce((sum,r)=>sum+r.wh,0)/n,peak=Math.max(...records.map(r=>r.wh)),v=records.filter(r=>r.min!==null&&r.max!==null);
+ return {source:'Victron CSV · snapshot',label:'Average daily yield',wh:avg,days,period:'Last '+n+' export rows',peak:reportWh(peak)+' Wh',peakLabel:'Highest daily yield',volts:v.length?Math.min(...v.map(r=>r.min)).toFixed(2)+'–'+Math.max(...v.map(r=>r.max)).toFixed(2)+' V':'—',voltsLabel:'Voltage span',insight:n>1?'The highest recorded day produced '+reportWh(peak-avg)+' Wh more than the average of these '+n+' entries.':'One recorded day. Import more daily history to establish a baseline.',foot:'Imported daily values in file order. Relative dates refer to the original export; days may be incomplete.'};
+}
+function demoEnergy(){
+ const d=sample(),days=reportDays(Date.now(),[]),values=[420,590,310,725,460,640,mode==='lost'?null:d[7]];
+ days.forEach((r,i)=>r.wh=values[i]);
+ const n=days.at(-1).wh;
+ return {source:'Demo · example data',label:'Daily yield · latest today',wh:n,days,period:'7 example days',peak:mode==='lost'?'—':Math.max(d[5],mode==='charge'?158:mode==='full'?146:90)+' W',peakLabel:'Peak solar · today',volts:mode==='lost'?'—':'12.45–'+Math.max(d[4],13.02).toFixed(2)+' V',voltsLabel:'Voltage span · today',insight:n===null?'When the controller reconnects, recorded readings can be compared with earlier days.':n>640?'Example: the controller has reported '+(n-640)+' Wh more than yesterday.':'Example: watch your daily solar production build and compare it with previous readings.',foot:'Simulated readings for demonstration only.'};
+}
+function energyView(r,links=''){
+ const max=Math.max(1,...r.days.map(d=>d.wh??0));
+ const bars=r.days.map(d=>'<div class="reportBar '+(d.wh===null?'missing ':'')+(d.current?'current':'')+'" title="'+esc((d.full||d.day)+': '+(d.wh===null?'Not recorded':reportWh(d.wh)+' Wh'))+'"><b>'+reportWh(d.wh)+'</b><i aria-hidden="true" style="--bar:'+(d.wh===null?0:Math.max(3,d.wh/max*100))+'%"></i><span>'+esc(d.day)+'</span></div>').join('');
+ // Wh and kWh only describe generated energy; no load inference.
+ const kwh=r.wh!==null&&r.wh>=10000,number=kwh?(r.wh/1000).toFixed(2):r.wh!==null?Math.round(r.wh).toLocaleString('en-GB'):'—';
+ return '<section class="energyReport"><div class="reportTop"><h2>Energy report</h2><div class="reportSource">'+esc(r.source)+'</div><div class="reportHero"><small>'+esc(r.label)+'</small><div class="reportNumber">'+number+'<em>'+(kwh?'kWh':'Wh')+'</em></div></div><div class="reportStats"><div><small>'+esc(r.peakLabel)+'</small><strong>'+esc(r.peak)+'</strong></div><div><small>'+esc(r.voltsLabel)+'</small><strong>'+esc(r.volts)+'</strong></div></div></div><div class="reportAnalysis"><div class="reportGraphTitle">Solar yield <small>'+esc(r.period)+' · Wh</small></div><div class="reportGraph" role="group" aria-label="Solar yield in watt-hours">'+bars+'</div><div class="reportInsight"><b>'+icon('history')+'Energy insight</b><p>'+esc(r.insight)+'</p></div><div class="reportFoot">'+esc(r.foot)+'</div>'+(links?'<div class="reportLinks">'+links+'</div>':'')+'</div></section>';
+}
+let reportBackup=null;
+let energyChoice='auto';
+function energyReportPage(){
+ let report;
+ if(reportBackup&&energyChoice!=='demo'&&energyChoice!=='csv'){
+  const d=reportBackup.data,archive=JSON.parse(d[energyKey]||'null'),power=JSON.parse(d['pulse.measured.v1']||'null')?.rows||[];
+  report=snapshotReport(reportBackup.at,archive,power,'Tablet backup · snapshot');
+  report.source='Tablet snapshot · '+new Date(reportBackup.at).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+  if(!archive)report.insight='This backup predates the daily energy log. Export a new backup after recording solar yields.';
+ }else if(vSaved&&energyChoice!=='demo')report=csvEnergy(vSaved);
+ else report=demoEnergy();
+ const link=energyChoice==='demo'&&(vSaved||reportBackup)?'<button data-act="energySaved">Saved report</button>':report.source.startsWith('Demo')?'':'<button data-act="energyDemo">Demo</button>';
+ return energyView(report,'<button data-act="tabletBackup">Open tablet backup</button><button data-page="7">Victron CSV</button>'+link+(vSaved&&reportBackup&&energyChoice!=='demo'?'<button data-act="energyAlternate">'+(energyChoice==='csv'?'Tablet report':'CSV report')+'</button>':''));
+}
 
+function powerPages(){
+ if(page===10)return energyReportPage();
  const body=page===0?'<div class="dash">'+batterySummary()+solar(true)+'</div>':page===9?chargePage():page===1?batteryPage():solarPage();
- return '<div class="energy">'+body+'</div>';
+ return page===0?'<div class="energy reportHome"><button class="energyJump" data-page="10">Energy report '+icon('arrow','chev')+'</button>'+body+'</div>':'<div class="energy">'+body+'</div>';
 }
 function batteryPage(){
  const d=sample(),low=mode==='low',none=lost();
@@ -2083,13 +2189,13 @@ function phoneSettings(){
  group('Battery warning','sound',toggle('Low battery sound','sound',sound)+'<button class="action" data-act="beep">Test warning sound</button><small id="feedback" role="status">Plays on this device during the demo.</small>')+
  link(7,'Victron history','history')+link(8,'Bluetooth preview','bluetooth')+
  group('Demo controls','sliders','<p class="note">Battery, solar and climate show sample data. Level uses your iPhone sensors.</p><button class="action" data-act="demo">Choose demo</button><button class="action" data-act="reset">Reset demo</button>');
- return '<div class="settings">'+card('',display)+card('menu',menu)+'<div class="build">PULSE · 0.23<span id="offline">'+(offlineReady?' · Saved offline':'')+'</span></div></div>';
+ return '<div class="settings">'+card('',display)+card('menu',menu)+'<div class="build">PULSE · 0.24<span id="offline">'+(offlineReady?' · Saved offline':'')+'</span></div></div>';
 }
 function settingsPage(){
  if(!van)return phoneSettings();
- return '<div class="settings">'+card('',title('Display','van','cyan')+views()+styleLink()+tabletButton()+meterLink()+nightHours()+'<label class="row" for="dim">Brightness <span id="pct">'+brightness+'%</span></label><input id="dim" type="range" min="40" max="100" step="5" value="'+brightness+'"><button class="action" data-act="demo">'+icon('sliders')+'Demo controls</button>')+card('',title('Warnings','sound','cyan')+toggle('Low battery sound','sound',sound)+'<button class="action" data-act="beep">'+icon('sound')+'Test warning sound</button><div class="note" id="feedback" role="status">Plays on this device while the demo is open. Check your volume before testing.</div><div class="note">PULSE · 0.23<br>Battery, solar and climate use sample data. Level uses your iPhone sensors.<br><button class="vswitch" data-page="7">Victron history →</button><button class="vswitch" data-page="8">Bluetooth preview →</button></div><button class="action" data-act="reset">Reset demo</button>')+'</div>';
+ return '<div class="settings">'+card('',title('Display','van','cyan')+views()+styleLink()+tabletButton()+meterLink()+nightHours()+'<label class="row" for="dim">Brightness <span id="pct">'+brightness+'%</span></label><input id="dim" type="range" min="40" max="100" step="5" value="'+brightness+'"><button class="action" data-act="demo">'+icon('sliders')+'Demo controls</button>')+card('',title('Warnings','sound','cyan')+toggle('Low battery sound','sound',sound)+'<button class="action" data-act="beep">'+icon('sound')+'Test warning sound</button><div class="note" id="feedback" role="status">Plays on this device while the demo is open. Check your volume before testing.</div><div class="note">PULSE · 0.24<br>Battery, solar and climate use sample data. Level uses your iPhone sensors.<br><button class="vswitch" data-page="7">Victron history →</button><button class="vswitch" data-page="8">Bluetooth preview →</button></div><button class="action" data-act="reset">Reset demo</button>')+'</div>';
 }
-const backupKeys=['pulse.flooded.1','pulse.bankAh','pulse.measured.v1','pulse.outdoor.1','pulse.settings.1','pulse.style','pulse.layout','mountRef','pulse.victron.daily.v1'];
+const backupKeys=['pulse.flooded.1','pulse.bankAh','pulse.measured.v1','pulse.outdoor.1','pulse.settings.1','pulse.style','pulse.layout','mountRef','pulse.victron.daily.v1','pulse.energy.daily.v1'];
 function parseBackup(text){
  if(typeof text!=='string'||text.length>1048576)throw Error();
  const f=JSON.parse(text);
@@ -2121,6 +2227,7 @@ function parseBackup(text){
       (r[3]===null&&r[4]===null||r.slice(3).every(t=>Number.isFinite(t)&&t>=0&&t<=1200)&&r[3]<=r[4]));
   }
  }
+ const energy=read(energyKey);if(energy!==undefined){ok(validEnergy(energy));const measured=read('pulse.measured.v1');if(measured)ok(measured.id===energy.id);if(s)ok(s.id===energy.id)}
  const settings=read('pulse.settings.1');
  if(settings!==undefined)ok(all(settings,['start','end','brightness','sound'])&&validTime(settings.start)&&validTime(settings.end)&&settings.start!==settings.end&&
  Number.isInteger(settings.brightness)&&settings.brightness>=40&&settings.brightness<=100&&typeof settings.sound==='boolean');
@@ -2150,7 +2257,8 @@ function tabletBackup(){
    if(file.size>1048576)throw Error();
    const fileData=parseBackup(await file.text());
    const d=fileData.data,ref=JSON.parse(d['pulse.flooded.1']||'null'),rows=JSON.parse(d['pulse.measured.v1']||'null')?.rows||[];
-   if(!ref&&!rows.length)throw Error();
+   if(!ref&&!rows.length&&!d[energyKey])throw Error();
+   reportBackup=fileData;energyChoice='auto';
    const stamp=t=>new Date(t).toLocaleString('en-GB',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
    const series=rows.filter(x=>x[0]>fileData.at-86400000&&x[0]<=fileData.at);
    const span=(k,unit)=>{
@@ -2163,7 +2271,7 @@ function tabletBackup(){
    view.innerHTML=`<div class="row"><b>Saved reading</b><small>${stamp(ref?.time||fileData.at)}</small></div>${dial}
     ${ref?detail('Battery capacity',ref.ah+' Ah'):''}
     <small>Recorded in the 24 hours before export</small>${detail('Voltage',span(1,'V'))}${detail('Solar power',span(3,'W'))}
-    <p>Snapshot only. Live readings remain on your Android tablet.</p>`;
+    <p>Snapshot only. Live readings remain on your Android tablet.</p><button class="action" data-act="openEnergyReport">View Energy report</button>`;
    modal.scrollTop=0;
   }catch{view.textContent='';error.textContent='Choose a PULSE Glass JSON file containing battery or power records.'}
  };
@@ -2179,7 +2287,7 @@ function draw(){
  if(lastLayout!==layout){fit();lastLayout=layout}
  const key=[page===6?'level':page===7?'csv':page===8?'live':'normal',night,flat].join();
  if(key!==lastHeader){header();lastHeader=key}
- const current=page===1||page===2||page===9||page===8?0:page===7?3:page;
+ const current=page===1||page===2||page===9||page===8||page===10?0:page===7?3:page;
  if(lastTab!==current){
   $('nav').style.setProperty('--tab',tabs.indexOf(current));
   $('nav [aria-current]')?.removeAttribute('aria-current');
@@ -2187,7 +2295,7 @@ function draw(){
   lastTab=current;
  }
  if(page===8)radio.mount();
- else main.innerHTML=(page<=2||page===9)?powerPages():[historyPage,settingsPage,climatePage,levelPage,victronPage][page-3]();
+ else main.innerHTML=(page<=2||page===9||page===10)?powerPages():[historyPage,settingsPage,climatePage,levelPage,victronPage][page-3]();
  main.scrollTop=0;
  main.firstElementChild.classList.add('enter');
  dim();refresh();paintLevel();
@@ -2227,7 +2335,7 @@ function syncUrl(){
  try{history.replaceState(null,'',u)}catch{}
 }
 // Level and Settings belong to both routes. Return to the route the user came from.
-const dashboardRoute=[0,9,1,2,5,6,3,4]; // Overview, Charge, Battery, Solar, Level, History, Climate, Settings
+const dashboardRoute=[0,10,9,1,2,5,6,3,4]; // Overview, Energy report, Charge, Battery, Solar, Climate, Level, History, Settings
 const victronRoute=[8,6,7,4]; // SmartSolar preview, Level, Victron history, Settings
 let route=[7,8].includes(page)?victronRoute:dashboardRoute;
 function changePage(next){
@@ -2303,6 +2411,10 @@ document.addEventListener('click',e=>{
  const b=e.target.closest('button');
  if(!b){if(e.target===modal){stopCapture();modal.close()}return}
  const d=b.dataset;
+ if(d.act==='openEnergyReport'){modal.close();changePage(10);syncUrl();return draw()}
+ if(d.act==='energyDemo'||d.act==='energySaved'||d.act==='energyAlternate'){
+  energyChoice=d.act==='energyDemo'?'demo':d.act==='energyAlternate'&&energyChoice!=='csv'?'csv':'auto';return draw();
+ }
  if(d.act==='tabletBackup')return tabletBackup();
  if(d.act==='chooseBackup')return $('#archivePicker').click();
  if(d.act==='outside')return outdoor.open();

@@ -1,14 +1,14 @@
 // Only cache this dashboard and its local assets. Never cache imports or other sites.
 const root=new URL('./',self.location.href);
 const prefix='pulse-phone:'+root.pathname+':';
-const version=prefix+'0.23.0';
+const version=prefix+'0.24.0';
 const home=new URL('index.html',root).href;
 const files=['manifest.webmanifest','pulse-180.png','pulse-192.png','pulse-512.png'].map(path=>new URL(path,root).href);
 async function storeApp(cache){
  const response=await fetch(root.href,{cache:'no-store'});
  if(!response.ok||response.redirected||!response.headers.get('content-type')?.includes('text/html'))throw Error('No dashboard');
  const html=await response.clone().text();
- if(!html.includes('name="apple-mobile-web-app-title" content="PULSE"')||!html.includes('id="unit"')||!html.includes('PULSE 0.23.')||!html.includes('</script></body></html>'))throw Error('Unexpected response');
+ if(!html.includes('name="apple-mobile-web-app-title" content="PULSE"')||!html.includes('id="unit"')||!html.includes('PULSE 0.24.')||!html.includes('</script></body></html>'))throw Error('Unexpected response');
  await cache.put(home,response.clone());
  return response;
 }
